@@ -1,0 +1,69 @@
+@if (cliente && credito) {
+  <app-page-header [title]="cliente.nome" subtitle="Situação cadastral, crédito e histórico financeiro.">
+    <a routerLink="/clientes"><p-button label="Voltar" severity="secondary" [outlined]="true" /></a>
+    <a [routerLink]="['/clientes', cliente.id, 'editar']"><p-button label="Editar" icon="pi pi-pencil" /></a>
+    <a routerLink="/contas-receber/novo"><p-button label="Nova venda a prazo" icon="pi pi-plus" /></a>
+  </app-page-header>
+
+  <div class="card-grid">
+    <div class="kpi-card"><span>Limite aprovado</span><strong>{{ credito.limite | moeda }}</strong></div>
+    <div class="kpi-card"><span>Crédito utilizado</span><strong>{{ credito.utilizado | moeda }}</strong></div>
+    <div class="kpi-card"><span>Crédito disponível</span><strong>{{ credito.disponivel | moeda }}</strong></div>
+    <div class="kpi-card"><span>Situação do crédito</span><strong><app-status-tag [status]="credito.situacao" /></strong></div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 1rem">
+    <div class="panel stack">
+      <div><strong>Documento:</strong> {{ cliente.cpfCnpj }}</div>
+      <div><strong>Contato:</strong> {{ cliente.telefone }} / {{ cliente.email }}</div>
+      <div><strong>Endereço:</strong> {{ cliente.endereco }}, {{ cliente.numero }} - {{ cliente.cidade }}/{{ cliente.estado }}</div>
+      <div><strong>Prazo padrão:</strong> {{ credito.prazoPadraoDias }} dias</div>
+      <div><strong>Situação:</strong> <app-status-tag [status]="cliente.situacao" /></div>
+    </div>
+    <div class="panel">
+      <h2>Títulos pendentes</h2>
+      <p-table [value]="pendentes" [rows]="5" [paginator]="true">
+        <ng-template #header><tr><th>Documento</th><th>Vencimento</th><th>Saldo</th></tr></ng-template>
+        <ng-template #body let-item>
+          <tr>
+            <td><a [routerLink]="['/contas-receber', item.id]">{{ item.numeroDocumento }}</a></td>
+            <td>{{ item.dataVencimento | dataBr }}</td>
+            <td>{{ item.saldoAberto | moeda }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 1rem">
+    <h2>Títulos vencidos</h2>
+    <p-table [value]="vencidos" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Documento</th><th>Vencimento</th><th>Saldo</th><th>Status</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr class="row-overdue">
+          <td><a [routerLink]="['/contas-receber', item.id]">{{ item.numeroDocumento }}</a></td>
+          <td>{{ item.dataVencimento | dataBr }}</td>
+          <td>{{ item.saldoAberto | moeda }}</td>
+          <td><app-status-tag [status]="item.statusAtual" /></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="panel" style="margin-top: 1rem">
+    <h2>Histórico financeiro</h2>
+    <p-table [value]="titulos" [rows]="10" [paginator]="true">
+      <ng-template #header><tr><th>Documento</th><th>Descrição</th><th>Vencimento</th><th>Valor</th><th>Saldo</th><th>Status</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td><a [routerLink]="['/contas-receber', item.id]">{{ item.numeroDocumento }}</a></td>
+          <td>{{ item.descricao }}</td>
+          <td>{{ item.dataVencimento | dataBr }}</td>
+          <td>{{ item.valorTotal | moeda }}</td>
+          <td>{{ item.saldoAberto | moeda }}</td>
+          <td><app-status-tag [status]="item.statusAtual" /></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

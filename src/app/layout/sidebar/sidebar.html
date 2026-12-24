@@ -1,0 +1,16 @@
+<aside class="sidebar" [class.open]="open">
+  <div class="brand">
+    <strong>MeuCaixa</strong>
+    <span>Gestão financeira</span>
+  </div>
+  <nav>
+    @for (item of items; track item.route) {
+      @if (visivel(item)) {
+        <a [routerLink]="item.route" routerLinkActive="active" (click)="navigate.emit()">
+          <i [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+  </nav>
+</aside>

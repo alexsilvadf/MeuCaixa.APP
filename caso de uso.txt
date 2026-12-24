@@ -1,0 +1,614 @@
+# PROMPT — SISTEMA DE GESTÃO FINANCEIRA E FLUXO DE CAIXA
+
+## 1. Objetivo do projeto
+
+Desenvolver um sistema web de gestão financeira para pequenas e médias empresas, com foco em controle de fluxo de caixa, contas a pagar, contas a receber e gestão de crédito de clientes.
+
+A aplicação deverá ser desenvolvida inicialmente **somente no Front-end**, utilizando dados mocados (Mock Data), permitindo que o cliente valide as funcionalidades, regras de negócio, navegação e experiência de utilização antes da implementação do Back-end.
+
+O sistema deverá possuir arquitetura organizada, código reutilizável e estrutura preparada para futura integração com uma API desenvolvida em .NET 10.
+
+## 2. Tecnologias obrigatórias
+
+- **Front-end:** Angular.
+- **Linguagem:** TypeScript.
+- **Estilização:** SCSS.
+- **Componentes visuais:** PrimeNG.
+- **Back-end futuro:** ASP.NET Core 10.
+- **Persistência inicial:** Dados mocados em serviços locais e armazenamento simulado.
+- **Idioma:** Português do Brasil.
+- **Moeda:** Real brasileiro (R$).
+- **Formato de datas:** DD/MM/AAAA.
+
+Utilizar boas práticas de desenvolvimento Angular, priorizando componentes reutilizáveis, organização por funcionalidades e separação das responsabilidades.
+
+Não implementar Back-end, banco de dados ou integrações externas nesta primeira etapa.
+
+## 3. Identidade visual e experiência do usuário
+
+Criar uma interface moderna, profissional, intuitiva e responsiva.
+
+Referências visuais:
+- Sistemas ERP financeiros modernos.
+- Dashboards administrativos.
+- Interfaces limpas e minimalistas.
+- Navegação simples e objetiva.
+
+Diretrizes:
+- Menu lateral com ícones e identificação das funcionalidades.
+- Cabeçalho com identificação do usuário logado.
+- Dashboard como página inicial.
+- Cards para indicadores financeiros.
+- Tabelas com paginação, ordenação e filtros.
+- Formulários com validações.
+- Modais para operações rápidas.
+- Confirmação antes de operações importantes.
+- Feedback visual para operações realizadas.
+- Identificação visual de títulos vencidos, pendentes e pagos.
+- Layout responsivo para desktop, tablet e celular.
+
+Evitar excesso de informações na tela. Priorizar facilidade de utilização.
+
+## 4. Módulos e funcionalidades
+
+### 4.1. Autenticação e controle de acesso
+
+Criar tela de login com:
+- E-mail ou usuário.
+- Senha.
+- Opção para visualizar senha.
+- Opção de manter conectado.
+- Validação dos campos.
+- Mensagens de erro.
+
+Simular autenticação com usuários mocados.
+
+Criar pelo menos dois perfis:
+- Administrador: acesso a todas as funcionalidades.
+- Operador: acesso às operações financeiras, conforme permissões simuladas.
+
+Disponibilizar opção de sair do sistema.
+
+### 4.2. Dashboard financeiro
+
+O Dashboard deverá apresentar uma visão geral da situação financeira da empresa.
+
+**Indicadores principais:**
+- Saldo disponível em caixa.
+- Total de contas a receber do dia.
+- Total de contas a pagar do dia.
+- Total de contas vencidas a receber.
+- Total de contas vencidas a pagar.
+- Total de recebimentos do mês.
+- Total de pagamentos do mês.
+- Saldo projetado do período.
+
+**Gráficos:**
+- Receitas x despesas por mês.
+- Evolução do fluxo de caixa.
+- Distribuição das contas a receber por situação.
+- Distribuição das contas a pagar por situação.
+
+**Listagens rápidas:**
+- Contas a receber com vencimento hoje.
+- Contas a pagar com vencimento hoje.
+- Próximos vencimentos.
+- Últimos recebimentos.
+- Últimos pagamentos.
+
+Permitir selecionar períodos para atualização dos indicadores e gráficos.
+
+Os valores apresentados deverão ser calculados a partir dos dados mocados, respeitando as regras de negócio.
+
+### 4.3. Contas a receber
+
+Criar módulo para gerenciamento dos valores que a empresa tem a receber.
+
+**Cadastro de títulos:**
+- Cliente.
+- Descrição do lançamento.
+- Número do documento.
+- Tipo de documento.
+- Data de emissão.
+- Data de vencimento.
+- Valor original.
+- Desconto.
+- Juros.
+- Multa.
+- Valor total.
+- Forma de recebimento.
+- Categoria financeira.
+- Centro de custo.
+- Observações.
+
+**Funcionalidades:**
+- Cadastrar contas a receber.
+- Editar lançamentos.
+- Consultar detalhes.
+- Excluir lançamentos não liquidados.
+- Registrar recebimento total.
+- Registrar recebimento parcial.
+- Registrar descontos, juros e multas.
+- Consultar histórico de recebimentos.
+- Gerar parcelas.
+- Duplicar lançamento.
+- Identificar títulos vencidos.
+- Consultar títulos por cliente.
+
+**Status dos títulos:**
+- Pendente.
+- Parcialmente recebido.
+- Recebido.
+- Vencido.
+- Cancelado.
+
+O sistema deverá permitir que um título recebido parcialmente permaneça com saldo em aberto.
+
+### 4.4. Contas a pagar
+
+Criar módulo para gerenciamento das obrigações financeiras da empresa.
+
+**Cadastro de títulos:**
+- Fornecedor.
+- Descrição.
+- Número do documento.
+- Tipo de documento.
+- Data de emissão.
+- Data de vencimento.
+- Valor original.
+- Desconto.
+- Juros.
+- Multa.
+- Valor total.
+- Forma de pagamento.
+- Categoria financeira.
+- Centro de custo.
+- Observações.
+
+**Funcionalidades:**
+- Cadastrar contas a pagar.
+- Editar lançamentos.
+- Consultar detalhes.
+- Excluir lançamentos não liquidados.
+- Registrar pagamento total.
+- Registrar pagamento parcial.
+- Gerar parcelas.
+- Duplicar lançamento.
+- Consultar histórico de pagamentos.
+- Identificar títulos vencidos.
+- Consultar pagamentos por fornecedor.
+
+**Status:**
+- Pendente.
+- Parcialmente pago.
+- Pago.
+- Vencido.
+- Cancelado.
+
+### 4.5. Cadastro de clientes
+
+Criar módulo para gerenciamento dos clientes da empresa.
+
+**Dados cadastrais:**
+- Nome ou razão social.
+- CPF/CNPJ.
+- Tipo de pessoa.
+- Telefone.
+- WhatsApp.
+- E-mail.
+- CEP.
+- Endereço.
+- Número.
+- Complemento.
+- Bairro.
+- Cidade.
+- Estado.
+- Observações.
+- Situação (Ativo/Inativo).
+
+**Controle de crédito:**
+
+Cada cliente deverá possuir:
+- Limite de crédito aprovado.
+- Crédito utilizado.
+- Crédito disponível.
+- Prazo padrão para pagamento.
+- Situação do crédito.
+
+Exemplo:
+
+Limite aprovado: R$ 5.000,00.
+
+Crédito utilizado: R$ 2.000,00.
+
+Crédito disponível: R$ 3.000,00.
+
+O sistema deverá:
+- Atualizar automaticamente o crédito utilizado conforme os títulos em aberto.
+- Atualizar o crédito disponível.
+- Alertar quando uma nova venda a prazo ultrapassar o limite.
+- Impedir a aprovação de novas operações a prazo acima do limite, permitindo simular uma autorização administrativa.
+- Considerar somente os valores ainda não recebidos.
+- Disponibilizar histórico financeiro do cliente.
+- Exibir títulos pendentes e vencidos.
+
+**Importante:** O cadastro de clientes deverá permitir visualizar rapidamente a situação financeira e o limite de crédito de cada cliente.
+
+### 4.6. Cadastro de fornecedores
+
+Criar módulo para gerenciamento de fornecedores.
+
+Campos:
+- Nome/Razão social.
+- CPF/CNPJ.
+- Telefone.
+- E-mail.
+- Endereço.
+- Cidade.
+- Estado.
+- Observações.
+- Situação.
+
+Disponibilizar consulta do histórico de pagamentos e títulos vinculados ao fornecedor.
+
+### 4.7. Fluxo de caixa
+
+Criar módulo para acompanhamento das movimentações financeiras.
+
+Apresentar:
+- Saldo inicial.
+- Entradas realizadas.
+- Saídas realizadas.
+- Saldo final.
+- Recebimentos previstos.
+- Pagamentos previstos.
+- Saldo projetado.
+
+Permitir visualizar o fluxo:
+- Diário.
+- Semanal.
+- Mensal.
+- Por período personalizado.
+
+Diferenciar visualmente movimentações realizadas e previstas.
+
+Permitir consultar a origem de cada movimentação e acessar o respectivo título financeiro.
+
+### 4.8. Cadastro de contas financeiras
+
+Criar cadastro das contas utilizadas pela empresa.
+
+Exemplos:
+- Caixa.
+- Banco do Brasil.
+- Caixa Econômica.
+- Nubank.
+- Outros bancos.
+
+Campos:
+- Nome da conta.
+- Banco.
+- Agência.
+- Número da conta.
+- Tipo de conta.
+- Saldo inicial.
+- Situação.
+
+Permitir selecionar a conta financeira no momento de registrar pagamentos e recebimentos.
+
+### 4.9. Cadastros auxiliares
+
+Criar módulos simples para gerenciamento de:
+
+- Categorias financeiras.
+- Centros de custo.
+- Formas de pagamento.
+- Formas de recebimento.
+- Tipos de documentos.
+- Condições de pagamento.
+- Usuários.
+- Perfis de acesso.
+
+Esses cadastros deverão alimentar os campos de seleção dos demais módulos.
+
+### 4.10. Relatórios financeiros
+
+Criar módulo de relatórios com filtros dinâmicos.
+
+**Relatórios obrigatórios:**
+
+1. Contas a receber.
+2. Contas a pagar.
+3. Títulos vencidos.
+4. Títulos recebidos.
+5. Títulos pagos.
+6. Fluxo de caixa.
+7. Extrato financeiro.
+8. Posição de crédito dos clientes.
+9. Inadimplência por cliente.
+10. Receitas e despesas por categoria.
+11. Movimentações por conta financeira.
+
+**Filtros disponíveis:**
+- Período inicial e final.
+- Cliente.
+- Fornecedor.
+- Status.
+- Categoria financeira.
+- Centro de custo.
+- Conta financeira.
+- Forma de pagamento/recebimento.
+
+**Funcionalidades:**
+- Exibir resultados em tabelas.
+- Apresentar totais e subtotais.
+- Ordenar colunas.
+- Paginar resultados.
+- Exportar para Excel.
+- Exportar para PDF.
+- Imprimir relatório.
+
+Os relatórios deverão utilizar os dados mocados e apresentar resultados coerentes com os lançamentos realizados.
+
+## 5. Regras de negócio gerais
+
+Implementar as seguintes regras, mesmo utilizando dados mocados:
+
+1. Todo lançamento financeiro deverá possuir identificação única.
+2. Um título poderá ser parcelado.
+3. O recebimento ou pagamento parcial deverá atualizar o saldo em aberto.
+4. Títulos vencidos deverão ser identificados automaticamente conforme a data atual.
+5. Títulos cancelados não deverão compor os valores pendentes.
+6. O saldo de caixa deverá considerar somente movimentações efetivamente realizadas.
+7. O fluxo de caixa projetado deverá considerar movimentações previstas.
+8. O crédito disponível do cliente deverá ser atualizado conforme os títulos em aberto.
+9. Não permitir recebimento superior ao saldo devedor do título.
+10. Não permitir pagamento superior ao saldo devedor do título.
+11. Não permitir valores negativos nos lançamentos.
+12. Não permitir exclusão de títulos liquidados.
+13. Todas as movimentações deverão possuir histórico.
+14. Utilizar validações nos formulários para evitar dados inconsistentes.
+
+## 6. Massa de dados mocados
+
+Criar uma massa de dados realista para demonstração.
+
+Disponibilizar inicialmente:
+
+- 2 usuários.
+- 15 clientes.
+- 10 fornecedores.
+- 5 contas financeiras.
+- 10 categorias financeiras.
+- 5 centros de custo.
+- 10 contas a pagar.
+- 20 contas a receber.
+- 15 movimentações financeiras.
+- Diferentes situações de pagamento e recebimento.
+
+Os dados deverão contemplar:
+- Títulos vencidos.
+- Títulos com vencimento hoje.
+- Títulos futuros.
+- Títulos parcialmente pagos.
+- Títulos liquidados.
+- Clientes com limite de crédito disponível.
+- Clientes com limite de crédito próximo do esgotamento.
+- Clientes inadimplentes.
+
+Criar dados coerentes entre si para que os indicadores do Dashboard e relatórios apresentem resultados consistentes.
+
+## 7. Arquitetura do Front-end
+
+Organizar o projeto por módulos e responsabilidades.
+
+Sugestão de estrutura:
+
+```text
+src/app/
+├── core/
+│   ├── auth/
+│   ├── guards/
+│   ├── interceptors/
+│   └── services/
+│
+├── shared/
+│   ├── components/
+│   ├── directives/
+│   ├── pipes/
+│   └── models/
+│
+├── features/
+│   ├── dashboard/
+│   ├── contas-receber/
+│   ├── contas-pagar/
+│   ├── clientes/
+│   ├── fornecedores/
+│   ├── fluxo-caixa/
+│   ├── contas-financeiras/
+│   ├── relatorios/
+│   ├── cadastros/
+│   └── usuarios/
+│
+├── data/
+│   ├── mocks/
+│   └── repositories/
+│
+├── layout/
+│   ├── sidebar/
+│   ├── header/
+│   └── main-layout/
+│
+└── app.routes.ts
+```
+
+Utilizar:
+- Services para regras de negócio e manipulação dos dados.
+- Interfaces e modelos TypeScript.
+- Componentes compartilhados.
+- Lazy Loading para os módulos funcionais.
+- Reactive Forms para formulários.
+- Guards para controle de acesso.
+- Tratamento centralizado de erros.
+- Separação entre componentes visuais e acesso aos dados.
+
+## 8. Preparação para futura integração com .NET 10
+
+Embora não exista Back-end nesta etapa, toda a estrutura deverá estar preparada para sua implementação futura.
+
+Criar serviços com interfaces e responsabilidades bem definidas, evitando manipular dados diretamente nos componentes.
+
+Utilizar uma camada de acesso aos dados que inicialmente consuma os mocks.
+
+Futuramente, essa camada deverá poder ser substituída por chamadas HTTP para uma API REST desenvolvida em ASP.NET Core 10, sem necessidade de reescrever os componentes.
+
+Não acoplar regras de negócio à interface visual.
+
+## 9. Persistência simulada
+
+Para permitir que o cliente valide o sistema, implementar persistência local utilizando localStorage ou outra estratégia simples.
+
+O sistema deverá:
+- Carregar dados iniciais automaticamente.
+- Manter alterações após atualizar a página.
+- Permitir cadastrar, editar e excluir registros conforme as regras.
+- Atualizar automaticamente os indicadores do Dashboard.
+- Atualizar relatórios após alterações.
+- Disponibilizar uma opção para restaurar os dados originais da demonstração.
+
+Não utilizar dados fixos diretamente nos componentes.
+
+## 10. Fluxos principais para validação
+
+Garantir que os seguintes cenários funcionem:
+
+**Cenário 1 — Cadastro de cliente**
+- Cadastrar um cliente.
+- Definir limite de crédito.
+- Consultar crédito disponível.
+
+**Cenário 2 — Venda a prazo simulada**
+- Selecionar um cliente.
+- Informar valor da venda.
+- Definir vencimento.
+- Gerar título a receber.
+- Validar limite de crédito.
+- Atualizar crédito utilizado.
+
+**Cenário 3 — Recebimento**
+- Localizar um título.
+- Registrar recebimento parcial.
+- Verificar atualização do saldo.
+- Registrar recebimento final.
+- Verificar alteração do status.
+
+**Cenário 4 — Pagamento**
+- Cadastrar uma conta a pagar.
+- Registrar pagamento parcial.
+- Registrar pagamento final.
+- Atualizar saldo da conta financeira.
+
+**Cenário 5 — Dashboard**
+- Cadastrar novos títulos.
+- Realizar pagamentos e recebimentos.
+- Verificar atualização dos indicadores e gráficos.
+
+**Cenário 6 — Relatórios**
+- Filtrar títulos por período.
+- Filtrar por cliente ou fornecedor.
+- Consultar inadimplência.
+- Exportar os resultados.
+
+## 11. Critérios de qualidade e entrega
+
+O sistema deverá atender aos seguintes critérios:
+
+- Todas as telas devem estar funcionais.
+- Todos os botões e ações devem executar suas respectivas funcionalidades.
+- Não utilizar botões meramente decorativos.
+- Todos os formulários devem possuir validações.
+- As tabelas devem possuir paginação e filtros.
+- Os indicadores devem refletir os dados cadastrados.
+- Os dados devem permanecer após atualizar a página.
+- Não apresentar erros no console do navegador.
+- Manter padronização visual em todas as telas.
+- Utilizar componentes reutilizáveis.
+- Evitar duplicação de código.
+- Garantir navegação intuitiva.
+- Manter o código preparado para integração com API.
+
+## 12. Estratégia de implementação
+
+Desenvolver a aplicação em etapas:
+
+**Etapa 1 — Estrutura inicial**
+- Configuração do Angular.
+- Instalação e configuração do PrimeNG.
+- Layout principal.
+- Menu lateral.
+- Cabeçalho.
+- Login simulado.
+- Controle de rotas.
+
+**Etapa 2 — Cadastros**
+- Clientes.
+- Fornecedores.
+- Contas financeiras.
+- Categorias.
+- Centros de custo.
+- Usuários.
+
+**Etapa 3 — Operações financeiras**
+- Contas a receber.
+- Contas a pagar.
+- Parcelamentos.
+- Pagamentos.
+- Recebimentos.
+- Controle de crédito.
+
+**Etapa 4 — Dashboard e fluxo de caixa**
+- Indicadores.
+- Gráficos.
+- Movimentações.
+- Projeções financeiras.
+
+**Etapa 5 — Relatórios**
+- Filtros.
+- Consultas.
+- Exportações.
+
+**Etapa 6 — Validação**
+- Testar todos os fluxos.
+- Validar regras de negócio.
+- Corrigir inconsistências.
+- Garantir persistência local.
+- Revisar responsividade.
+
+## 13. Orientações finais ao agente de IA
+
+Antes de começar:
+
+1. Analise a estrutura existente do projeto.
+2. Verifique a versão do Angular instalada.
+3. Identifique bibliotecas já disponíveis.
+4. Evite substituir tecnologias sem necessidade.
+5. Apresente brevemente o planejamento de implementação.
+
+Durante o desenvolvimento:
+
+- Implemente funcionalidades completas, não apenas protótipos visuais.
+- Priorize simplicidade e facilidade de manutenção.
+- Não implemente funcionalidades fora do escopo sem necessidade.
+- Evite criar abstrações excessivas.
+- Mantenha a arquitetura preparada para crescimento.
+- Não implemente o Back-end nesta etapa.
+- Utilize dados mocados em todos os módulos.
+- Garanta que os fluxos principais possam ser demonstrados ao cliente.
+
+**RESULTADO ESPERADO:**
+
+Entregar uma aplicação Front-end completa, funcional e navegável, com aparência de um sistema financeiro comercial pronto para demonstração e validação pelo cliente.
+
+O sistema deverá permitir simular a rotina financeira de uma empresa, desde o cadastro de clientes e fornecedores até o lançamento, pagamento, recebimento, acompanhamento do fluxo de caixa e geração de relatórios.
+
+A implementação deverá priorizar um MVP simples, organizado e escalável, evitando complexidade desnecessária.

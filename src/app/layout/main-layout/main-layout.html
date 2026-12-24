@@ -1,0 +1,14 @@
+<p-toast />
+<p-confirmdialog />
+<div class="shell">
+  <app-sidebar [open]="menuAberto" (navigate)="menuAberto = false" />
+  <div class="content">
+    <app-header (toggleMenu)="menuAberto = !menuAberto" />
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>
+@if (menuAberto) {
+  <button class="backdrop" type="button" (click)="menuAberto = false" aria-label="Fechar menu"></button>
+}

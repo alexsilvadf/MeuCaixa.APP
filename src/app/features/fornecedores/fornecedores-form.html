@@ -1,0 +1,15 @@
+<app-page-header [title]="id ? 'Editar fornecedor' : 'Novo fornecedor'">
+  <a routerLink="/fornecedores"><p-button label="Voltar" severity="secondary" [outlined]="true" /></a>
+</app-page-header>
+<form class="form-card form-grid" [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="field"><label>Nome/Razão social</label><input pInputText formControlName="nome" /></div>
+  <div class="field"><label>CPF/CNPJ</label><input pInputText formControlName="cpfCnpj" /></div>
+  <div class="field"><label>Telefone</label><input pInputText formControlName="telefone" /></div>
+  <div class="field"><label>E-mail</label><input pInputText formControlName="email" /></div>
+  <div class="field"><label>Endereço</label><input pInputText formControlName="endereco" /></div>
+  <div class="field"><label>Cidade</label><input pInputText formControlName="cidade" /></div>
+  <div class="field"><label>Estado</label><input pInputText formControlName="estado" /></div>
+  <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  <div class="field full"><label>Observações</label><textarea pTextarea rows="3" formControlName="observacoes"></textarea></div>
+  <div class="form-actions full"><p-button type="submit" label="Salvar" /></div>
+</form>

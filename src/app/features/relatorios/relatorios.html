@@ -1,0 +1,54 @@
+<app-page-header title="Relatórios financeiros" subtitle="Filtros, totais, exportação e impressão.">
+  <p-button label="Excel" icon="pi pi-file-excel" (onClick)="excel()" />
+  <p-button label="PDF" icon="pi pi-file-pdf" severity="secondary" (onClick)="pdf()" />
+  <p-button label="Imprimir" icon="pi pi-print" severity="secondary" [outlined]="true" (onClick)="imprimir()" />
+</app-page-header>
+
+<div class="panel stack">
+  <div class="filters">
+    <p-select [options]="relatorios" optionLabel="label" optionValue="value" [(ngModel)]="relatorioId" (onChange)="gerar()" />
+    <p-datepicker [(ngModel)]="inicio" dateFormat="dd/mm/yy" [showIcon]="true" />
+    <p-datepicker [(ngModel)]="fim" dateFormat="dd/mm/yy" [showIcon]="true" />
+    <p-select [options]="clientes" optionLabel="nome" optionValue="id" [(ngModel)]="clienteId" [showClear]="true" placeholder="Cliente" />
+    <p-select [options]="fornecedores" optionLabel="nome" optionValue="id" [(ngModel)]="fornecedorId" [showClear]="true" placeholder="Fornecedor" />
+    <p-select [options]="statusOpcoes" optionLabel="label" optionValue="value" [(ngModel)]="status" placeholder="Status" />
+    <p-select [options]="categorias" optionLabel="nome" optionValue="id" [(ngModel)]="categoriaId" [showClear]="true" placeholder="Categoria" />
+    <p-select [options]="centros" optionLabel="nome" optionValue="id" [(ngModel)]="centroCustoId" [showClear]="true" placeholder="Centro de custo" />
+    <p-select [options]="contas" optionLabel="nome" optionValue="id" [(ngModel)]="contaFinanceiraId" [showClear]="true" placeholder="Conta financeira" />
+    <p-select [options]="formas" optionLabel="nome" optionValue="id" [(ngModel)]="formaId" [showClear]="true" placeholder="Forma" />
+    <p-button label="Filtrar" icon="pi pi-filter" (onClick)="gerar()" />
+  </div>
+
+  @if (resultado) {
+    <h2>{{ resultado.titulo }}</h2>
+    <p-table [value]="resultado.linhas" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50]">
+      <ng-template #header>
+        <tr>
+          @for (coluna of resultado.colunas; track coluna.field) {
+            <th [pSortableColumn]="coluna.field">{{ coluna.header }} <p-sort-icon [field]="coluna.field" /></th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #body let-linha>
+        <tr>
+          @for (coluna of resultado.colunas; track coluna.field) {
+            <td>{{ celula(linha, coluna.field, coluna.tipo) }}</td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+    <div class="toolbar">
+      @for (total of resultado.totais | keyvalue; track total.key) {
+        <strong>{{ total.key }}: {{ celulaTotal(total.key, total.value) }}</strong>
+      }
+    </div>
+    @if (resultado.subtotais?.length) {
+      <div class="stack">
+        <h3>Subtotais</h3>
+        @for (item of resultado.subtotais; track item.grupo) {
+          <div>{{ item.grupo }}: {{ formatarSubtotal(item.totais) }}</div>
+        }
+      </div>
+    }
+  }
+</div>

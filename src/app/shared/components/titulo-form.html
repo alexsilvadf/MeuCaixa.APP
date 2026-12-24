@@ -1,0 +1,88 @@
+<app-page-header [title]="id ? 'Editar título' : 'Novo título'" [subtitle]="tipo === 'receber' ? 'Venda a prazo e contas a receber' : 'Obrigações com fornecedores'">
+  <a [routerLink]="rotaBase"><p-button label="Voltar" severity="secondary" [outlined]="true" /></a>
+</app-page-header>
+
+<form class="form-card form-grid" [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="field">
+    <label>{{ tipo === 'receber' ? 'Cliente' : 'Fornecedor' }}</label>
+    <p-select formControlName="pessoaId" [options]="pessoas" optionLabel="nome" optionValue="id" [filter]="true" />
+  </div>
+  <div class="field">
+    <label>Descrição</label>
+    <input pInputText formControlName="descricao" />
+  </div>
+  <div class="field">
+    <label>Número do documento</label>
+    <input pInputText formControlName="numeroDocumento" />
+  </div>
+  <div class="field">
+    <label>Tipo de documento</label>
+    <p-select formControlName="tipoDocumentoId" [options]="tiposDocumento" optionLabel="nome" optionValue="id" />
+  </div>
+  <div class="field">
+    <label>Data de emissão</label>
+    <p-datepicker formControlName="dataEmissao" dateFormat="dd/mm/yy" [showIcon]="true" />
+  </div>
+  <div class="field">
+    <label>Data de vencimento</label>
+    <p-datepicker formControlName="dataVencimento" dateFormat="dd/mm/yy" [showIcon]="true" />
+  </div>
+  <div class="field">
+    <label>Valor original</label>
+    <p-inputnumber formControlName="valorOriginal" mode="currency" currency="BRL" locale="pt-BR" />
+  </div>
+  <div class="field">
+    <label>Desconto</label>
+    <p-inputnumber formControlName="desconto" mode="currency" currency="BRL" locale="pt-BR" />
+  </div>
+  <div class="field">
+    <label>Juros</label>
+    <p-inputnumber formControlName="juros" mode="currency" currency="BRL" locale="pt-BR" />
+  </div>
+  <div class="field">
+    <label>Multa</label>
+    <p-inputnumber formControlName="multa" mode="currency" currency="BRL" locale="pt-BR" />
+  </div>
+  <div class="field">
+    <label>{{ tipo === 'receber' ? 'Forma de recebimento' : 'Forma de pagamento' }}</label>
+    <p-select formControlName="formaId" [options]="formas" optionLabel="nome" optionValue="id" />
+  </div>
+  <div class="field">
+    <label>Categoria</label>
+    <p-select formControlName="categoriaId" [options]="categorias" optionLabel="nome" optionValue="id" />
+  </div>
+  <div class="field">
+    <label>Centro de custo</label>
+    <p-select formControlName="centroCustoId" [options]="centros" optionLabel="nome" optionValue="id" />
+  </div>
+  @if (!id) {
+    <div class="field">
+      <label>Condição de pagamento / parcelamento</label>
+      <p-select formControlName="condicaoPagamentoId" [options]="condicoes" optionLabel="nome" optionValue="id" [showClear]="true" placeholder="À vista / sem parcelar" />
+    </div>
+  }
+  <div class="field full">
+    <label>Observações</label>
+    <textarea pTextarea rows="3" formControlName="observacoes"></textarea>
+  </div>
+  <div class="form-actions full">
+    <p-button type="submit" label="Salvar" icon="pi pi-check" />
+  </div>
+</form>
+
+<p-dialog header="Autorização administrativa" [(visible)]="autorizacaoVisivel" [modal]="true" [style]="{ width: '420px' }">
+  <p>{{ creditoMensagem }}</p>
+  <p>Para liberar a venda a prazo acima do limite, informe as credenciais de um administrador.</p>
+  <div class="field">
+    <label>Usuário administrador</label>
+    <input pInputText formControlName="adminUsuario" [formGroup]="form" />
+  </div>
+  <div class="field">
+    <label>Senha</label>
+    <input pInputText type="password" formControlName="adminSenha" [formGroup]="form" />
+  </div>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="autorizacaoVisivel = false" />
+    <p-button label="Autorizar" (onClick)="autorizar()" />
+  </div>
+</p-dialog>

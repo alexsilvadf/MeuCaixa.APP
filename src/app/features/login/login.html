@@ -1,0 +1,35 @@
+<div class="login-page">
+  <form class="login-card stack" [formGroup]="form" (ngSubmit)="entrar()">
+    <div>
+      <h1>MeuCaixa</h1>
+      <p class="muted">Acesse a demonstração do sistema financeiro.</p>
+    </div>
+
+    @if (erro) {
+      <p-message severity="error">{{ erro }}</p-message>
+    }
+
+    <div class="field">
+      <label for="identificador">E-mail ou usuário</label>
+      <input id="identificador" pInputText formControlName="identificador" autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label for="senha">Senha</label>
+      <p-password inputId="senha" formControlName="senha" [feedback]="false" [toggleMask]="true" autocomplete="current-password" />
+    </div>
+
+    <div class="remember">
+      <p-checkbox inputId="manter" formControlName="manterConectado" [binary]="true" />
+      <label for="manter">Manter conectado</label>
+    </div>
+
+    <p-button type="submit" label="Entrar" icon="pi pi-sign-in" />
+
+    <div class="demo-box">
+      <strong>Credenciais de demonstração</strong>
+      <p>Administrador: <code>admin</code> ou <code>admin@meucaixa.local</code> / <code>admin123</code></p>
+      <p>Operador: <code>operador</code> ou <code>operador@meucaixa.local</code> / <code>operador123</code></p>
+    </div>
+  </form>
+</div>

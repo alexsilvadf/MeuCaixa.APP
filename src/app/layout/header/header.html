@@ -1,0 +1,21 @@
+<header class="topbar">
+  <div class="left">
+    <button type="button" class="menu-btn" (click)="toggleMenu.emit()" aria-label="Abrir menu">
+      <i class="pi pi-bars"></i>
+    </button>
+    <div>
+      <strong>MeuCaixa</strong>
+      <span class="muted">Demonstração com dados locais</span>
+    </div>
+  </div>
+  <div class="right">
+    @if (auth.isAdmin()) {
+      <p-button label="Restaurar demonstração" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="restaurar()" />
+    }
+    <div class="user">
+      <strong>{{ auth.sessao()?.nome }}</strong>
+      <span>{{ auth.sessao()?.perfilNome }}</span>
+    </div>
+    <p-button label="Sair" icon="pi pi-sign-out" severity="danger" [text]="true" (onClick)="sair()" />
+  </div>
+</header>

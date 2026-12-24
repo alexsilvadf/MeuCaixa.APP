@@ -1,0 +1,28 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+main {
+  padding: 1.2rem;
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    border: 0;
+    z-index: 20;
+  }
+}

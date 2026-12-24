@@ -1,0 +1,52 @@
+<app-page-header title="Fluxo de caixa" subtitle="Movimentações realizadas e previstas no período selecionado.">
+  <p-select [options]="visoes" optionLabel="label" optionValue="value" [(ngModel)]="visao" (onChange)="atualizar()" />
+  @if (visao !== 'periodo') {
+    <p-datepicker [(ngModel)]="referencia" dateFormat="dd/mm/yy" [showIcon]="true" (onSelect)="atualizar()" />
+  } @else {
+    <p-datepicker [(ngModel)]="inicio" dateFormat="dd/mm/yy" [showIcon]="true" (onSelect)="atualizar()" />
+    <p-datepicker [(ngModel)]="fim" dateFormat="dd/mm/yy" [showIcon]="true" (onSelect)="atualizar()" />
+  }
+</app-page-header>
+
+@if (resumo) {
+  <div class="card-grid">
+    <div class="kpi-card"><span>Saldo inicial</span><strong>{{ resumo.saldoInicial | moeda }}</strong></div>
+    <div class="kpi-card"><span>Entradas realizadas</span><strong>{{ resumo.entradasRealizadas | moeda }}</strong></div>
+    <div class="kpi-card"><span>Saídas realizadas</span><strong>{{ resumo.saidasRealizadas | moeda }}</strong></div>
+    <div class="kpi-card"><span>Saldo final</span><strong>{{ resumo.saldoFinal | moeda }}</strong></div>
+    <div class="kpi-card"><span>Recebimentos previstos</span><strong>{{ resumo.recebimentosPrevistos | moeda }}</strong></div>
+    <div class="kpi-card"><span>Pagamentos previstos</span><strong>{{ resumo.pagamentosPrevistos | moeda }}</strong></div>
+    <div class="kpi-card"><span>Saldo projetado</span><strong>{{ resumo.saldoProjetado | moeda }}</strong></div>
+  </div>
+
+  <div class="panel" style="margin-top: 1rem">
+    <p-table [value]="resumo.movimentacoes" [paginator]="true" [rows]="10">
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="data">Data <p-sort-icon field="data" /></th>
+          <th>Natureza</th>
+          <th>Tipo</th>
+          <th>Descrição</th>
+          <th>Origem</th>
+          <th>Valor</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr [class.row-paid]="item.natureza === 'Realizado'">
+          <td>{{ item.data | dataBr }}</td>
+          <td>{{ item.natureza }}</td>
+          <td>{{ item.tipo === 'Saida' ? 'Saída' : 'Entrada' }}</td>
+          <td>
+            @if (rotaTitulo(item); as rota) {
+              <a [routerLink]="rota">{{ item.descricao }}</a>
+            } @else {
+              {{ item.descricao }}
+            }
+          </td>
+          <td>{{ item.origem }}</td>
+          <td>{{ item.valor | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

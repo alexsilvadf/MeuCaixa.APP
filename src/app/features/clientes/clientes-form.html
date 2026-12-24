@@ -1,0 +1,24 @@
+<app-page-header [title]="id ? 'Editar cliente' : 'Novo cliente'" subtitle="Dados cadastrais e limite de crédito.">
+  <a routerLink="/clientes"><p-button label="Voltar" severity="secondary" [outlined]="true" /></a>
+</app-page-header>
+
+<form class="form-card form-grid-3" [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="field"><label>Nome ou razão social</label><input pInputText formControlName="nome" /></div>
+  <div class="field"><label>CPF/CNPJ</label><input pInputText formControlName="cpfCnpj" /></div>
+  <div class="field"><label>Tipo de pessoa</label><p-select formControlName="tipoPessoa" [options]="tipos" optionLabel="label" optionValue="value" /></div>
+  <div class="field"><label>Telefone</label><input pInputText formControlName="telefone" /></div>
+  <div class="field"><label>WhatsApp</label><input pInputText formControlName="whatsapp" /></div>
+  <div class="field"><label>E-mail</label><input pInputText formControlName="email" /></div>
+  <div class="field"><label>CEP</label><input pInputText formControlName="cep" /></div>
+  <div class="field"><label>Endereço</label><input pInputText formControlName="endereco" /></div>
+  <div class="field"><label>Número</label><input pInputText formControlName="numero" /></div>
+  <div class="field"><label>Complemento</label><input pInputText formControlName="complemento" /></div>
+  <div class="field"><label>Bairro</label><input pInputText formControlName="bairro" /></div>
+  <div class="field"><label>Cidade</label><input pInputText formControlName="cidade" /></div>
+  <div class="field"><label>Estado</label><input pInputText formControlName="estado" /></div>
+  <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  <div class="field"><label>Limite de crédito</label><p-inputnumber formControlName="limiteCredito" mode="currency" currency="BRL" locale="pt-BR" /></div>
+  <div class="field"><label>Prazo padrão (dias)</label><p-inputnumber formControlName="prazoPadraoDias" /></div>
+  <div class="field full"><label>Observações</label><textarea pTextarea rows="3" formControlName="observacoes"></textarea></div>
+  <div class="form-actions full"><p-button type="submit" label="Salvar" icon="pi pi-check" /></div>
+</form>

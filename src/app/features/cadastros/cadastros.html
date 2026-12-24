@@ -1,0 +1,52 @@
+<app-page-header [title]="titulo" subtitle="Estes cadastros alimentam os campos de seleção dos demais módulos.">
+  <p-button label="Novo" icon="pi pi-plus" (onClick)="novo()" />
+</app-page-header>
+<div class="panel stack">
+  <input pInputText [(ngModel)]="busca" placeholder="Filtrar" />
+  <p-table [value]="filtrados" [paginator]="true" [rows]="10">
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="nome">Nome <p-sort-icon field="nome" /></th>
+        @if (tipo === 'centrosCusto') { <th>Código</th> }
+        @if (tipo === 'categorias') { <th>Tipo</th> }
+        @if (tipo === 'condicoesPagamento') { <th>Parcelas</th><th>Intervalo</th> }
+        <th>Situação</th>
+        <th>Ações</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-item>
+      <tr>
+        <td>{{ item.nome }}</td>
+        @if (tipo === 'centrosCusto') { <td>{{ item.codigo }}</td> }
+        @if (tipo === 'categorias') { <td>{{ item.tipo }}</td> }
+        @if (tipo === 'condicoesPagamento') { <td>{{ item.parcelas }}</td><td>{{ item.intervaloDias }}</td> }
+        <td><app-status-tag [status]="item.situacao" /></td>
+        <td class="toolbar">
+          <p-button icon="pi pi-pencil" [text]="true" (onClick)="editar(item)" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="excluir(item)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog [header]="titulo" [(visible)]="dialog" [modal]="true" [style]="{ width: '460px' }">
+  <form class="stack" [formGroup]="form">
+    <div class="field"><label>Nome</label><input pInputText formControlName="nome" /></div>
+    @if (tipo === 'centrosCusto') {
+      <div class="field"><label>Código</label><input pInputText formControlName="codigo" /></div>
+    }
+    @if (tipo === 'categorias') {
+      <div class="field"><label>Tipo</label><p-select formControlName="tipo" [options]="tiposCategoria" optionLabel="label" optionValue="value" /></div>
+    }
+    @if (tipo === 'condicoesPagamento') {
+      <div class="field"><label>Parcelas</label><p-inputnumber formControlName="parcelas" /></div>
+      <div class="field"><label>Intervalo em dias</label><p-inputnumber formControlName="intervaloDias" /></div>
+    }
+    <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="dialog = false" />
+    <p-button label="Salvar" (onClick)="salvar()" />
+  </div>
+</p-dialog>

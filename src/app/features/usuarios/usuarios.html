@@ -1,0 +1,36 @@
+<app-page-header title="Usuários" subtitle="Acesso simulado com persistência local.">
+  <p-button label="Novo usuário" icon="pi pi-plus" (onClick)="novo()" />
+</app-page-header>
+<div class="panel stack">
+  <input pInputText [(ngModel)]="busca" placeholder="Buscar usuário" />
+  <p-table [value]="filtrados" [paginator]="true" [rows]="10">
+    <ng-template #header><tr><th>Nome</th><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></ng-template>
+    <ng-template #body let-item>
+      <tr>
+        <td>{{ item.nome }}</td>
+        <td>{{ item.usuario }}</td>
+        <td>{{ item.email }}</td>
+        <td>{{ nomePerfil(item.perfilId) }}</td>
+        <td><app-status-tag [status]="item.situacao" /></td>
+        <td class="toolbar">
+          <p-button icon="pi pi-pencil" [text]="true" (onClick)="editar(item)" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="excluir(item)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-dialog header="Usuário" [(visible)]="dialog" [modal]="true" [style]="{ width: '480px' }">
+  <form class="stack" [formGroup]="form">
+    <div class="field"><label>Nome</label><input pInputText formControlName="nome" /></div>
+    <div class="field"><label>Usuário</label><input pInputText formControlName="usuario" /></div>
+    <div class="field"><label>E-mail</label><input pInputText formControlName="email" /></div>
+    <div class="field"><label>Senha</label><input pInputText type="password" formControlName="senha" placeholder="Deixe em branco para manter" /></div>
+    <div class="field"><label>Perfil</label><p-select formControlName="perfilId" [options]="perfis" optionLabel="nome" optionValue="id" /></div>
+    <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="dialog = false" />
+    <p-button label="Salvar" (onClick)="salvar()" />
+  </div>
+</p-dialog>

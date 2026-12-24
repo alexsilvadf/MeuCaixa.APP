@@ -1,0 +1,32 @@
+<app-page-header title="Perfis de acesso" subtitle="Permissões simuladas usadas no login e no menu.">
+  <p-button label="Novo perfil" icon="pi pi-plus" (onClick)="novo()" />
+</app-page-header>
+<div class="panel">
+  <p-table [value]="itens" [paginator]="true" [rows]="10">
+    <ng-template #header><tr><th>Nome</th><th>Descrição</th><th>Permissões</th><th>Situação</th><th>Ações</th></tr></ng-template>
+    <ng-template #body let-item>
+      <tr>
+        <td>{{ item.nome }}</td>
+        <td>{{ item.descricao }}</td>
+        <td>{{ item.permissoes.join(', ') }}</td>
+        <td><app-status-tag [status]="item.situacao" /></td>
+        <td class="toolbar">
+          <p-button icon="pi pi-pencil" [text]="true" (onClick)="editar(item)" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="excluir(item)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-dialog header="Perfil" [(visible)]="dialog" [modal]="true" [style]="{ width: '480px' }">
+  <form class="stack" [formGroup]="form">
+    <div class="field"><label>Nome</label><input pInputText formControlName="nome" /></div>
+    <div class="field"><label>Descrição</label><textarea pTextarea rows="2" formControlName="descricao"></textarea></div>
+    <div class="field"><label>Permissões (separadas por vírgula)</label><input pInputText formControlName="permissoesTexto" /></div>
+    <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="dialog = false" />
+    <p-button label="Salvar" (onClick)="salvar()" />
+  </div>
+</p-dialog>

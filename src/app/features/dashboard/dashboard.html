@@ -1,0 +1,107 @@
+<app-page-header title="Dashboard financeiro" subtitle="Indicadores calculados a partir dos lançamentos persistidos.">
+  <p-datepicker [(ngModel)]="inicio" dateFormat="dd/mm/yy" [showIcon]="true" (onSelect)="atualizar()" />
+  <p-datepicker [(ngModel)]="fim" dateFormat="dd/mm/yy" [showIcon]="true" (onSelect)="atualizar()" />
+</app-page-header>
+
+@if (indicadores) {
+  <div class="card-grid">
+    <div class="kpi-card"><span>Saldo disponível em caixa</span><strong>{{ indicadores.saldoDisponivel | moeda }}</strong></div>
+    <div class="kpi-card"><span>Contas a receber do dia</span><strong>{{ indicadores.receberHoje | moeda }}</strong></div>
+    <div class="kpi-card"><span>Contas a pagar do dia</span><strong>{{ indicadores.pagarHoje | moeda }}</strong></div>
+    <div class="kpi-card"><span>Vencidas a receber</span><strong>{{ indicadores.vencidasReceber | moeda }}</strong></div>
+    <div class="kpi-card"><span>Vencidas a pagar</span><strong>{{ indicadores.vencidasPagar | moeda }}</strong></div>
+    <div class="kpi-card"><span>Recebimentos do período</span><strong>{{ indicadores.recebimentosMes | moeda }}</strong></div>
+    <div class="kpi-card"><span>Pagamentos do período</span><strong>{{ indicadores.pagamentosMes | moeda }}</strong></div>
+    <div class="kpi-card"><span>Saldo projetado do período</span><strong>{{ indicadores.saldoProjetado | moeda }}</strong></div>
+  </div>
+}
+
+<div class="chart-grid" style="margin-top: 1rem">
+  <div class="panel"><h2>Receitas x despesas por mês</h2><p-chart type="bar" [data]="$any(receitasChart)" /></div>
+  <div class="panel"><h2>Evolução do fluxo de caixa</h2><p-chart type="line" [data]="$any(fluxoChart)" /></div>
+  <div class="panel"><h2>Contas a receber por situação</h2><p-chart type="doughnut" [data]="$any(receberChart)" /></div>
+  <div class="panel"><h2>Contas a pagar por situação</h2><p-chart type="doughnut" [data]="$any(pagarChart)" /></div>
+</div>
+
+<div class="list-grid" style="margin-top: 1rem">
+  <div class="panel">
+    <h2>Receber com vencimento hoje</h2>
+    <p-table [value]="receberHoje()" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Cliente</th><th>Documento</th><th>Saldo</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td><a [routerLink]="['/contas-receber', item.id]">{{ nomeCliente(item.pessoaId) }}</a></td>
+          <td>{{ item.numeroDocumento }}</td>
+          <td>{{ item.saldoAberto | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="panel">
+    <h2>Pagar com vencimento hoje</h2>
+    <p-table [value]="pagarHoje()" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Fornecedor</th><th>Documento</th><th>Saldo</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td><a [routerLink]="['/contas-pagar', item.id]">{{ nomeFornecedor(item.pessoaId) }}</a></td>
+          <td>{{ item.numeroDocumento }}</td>
+          <td>{{ item.saldoAberto | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="panel">
+    <h2>Próximos vencimentos</h2>
+    <p-table [value]="proximos()" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Documento</th><th>Vencimento</th><th>Status</th><th>Saldo</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>
+            <a [routerLink]="[item.tipo === 'receber' ? '/contas-receber' : '/contas-pagar', item.id]">{{ item.numeroDocumento }}</a>
+          </td>
+          <td>{{ item.dataVencimento | dataBr }}</td>
+          <td><app-status-tag [status]="item.statusAtual" /></td>
+          <td>{{ item.saldoAberto | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="panel">
+    <h2>Últimos recebimentos</h2>
+    <p-table [value]="ultimosRecebimentos()" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>{{ item.data | dataBr }}</td>
+          <td>
+            @if (item.tituloId) {
+              <a [routerLink]="['/contas-receber', item.tituloId]">{{ item.descricao }}</a>
+            } @else {
+              {{ item.descricao }}
+            }
+          </td>
+          <td>{{ item.valor | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="panel">
+    <h2>Últimos pagamentos</h2>
+    <p-table [value]="ultimosPagamentos()" [rows]="5" [paginator]="true">
+      <ng-template #header><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>{{ item.data | dataBr }}</td>
+          <td>
+            @if (item.tituloId) {
+              <a [routerLink]="['/contas-pagar', item.tituloId]">{{ item.descricao }}</a>
+            } @else {
+              {{ item.descricao }}
+            }
+          </td>
+          <td>{{ item.valor | moeda }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

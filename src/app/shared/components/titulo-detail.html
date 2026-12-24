@@ -1,0 +1,137 @@
+@if (titulo) {
+  <app-page-header [title]="titulo.numeroDocumento" [subtitle]="titulo.descricao">
+    <a [routerLink]="rotaBase"><p-button label="Voltar" severity="secondary" [outlined]="true" /></a>
+    <a [routerLink]="[rotaBase, titulo.id, 'editar']"><p-button label="Editar" icon="pi pi-pencil" /></a>
+  </app-page-header>
+
+  <div class="grid-2">
+    <div class="panel stack">
+      <div><strong>{{ tipo === 'receber' ? 'Cliente' : 'Fornecedor' }}:</strong> {{ pessoaNome }}</div>
+      <div><strong>Emissão:</strong> {{ titulo.dataEmissao | dataBr }}</div>
+      <div><strong>Vencimento:</strong> {{ titulo.dataVencimento | dataBr }}</div>
+      <div><strong>Valor original:</strong> {{ titulo.valorOriginal | moeda }}</div>
+      <div><strong>Desconto / juros / multa:</strong> {{ titulo.desconto | moeda }} / {{ titulo.juros | moeda }} / {{ titulo.multa | moeda }}</div>
+      <div><strong>Valor total:</strong> {{ titulo.valorTotal | moeda }}</div>
+      <div><strong>Saldo em aberto:</strong> {{ titulo.saldoAberto | moeda }}</div>
+      <div><strong>Parcelas:</strong> {{ titulo.parcelaNumero }}/{{ titulo.parcelaTotal }}</div>
+      <div><strong>Status:</strong> <app-status-tag [status]="statusAtual" /></div>
+      <div><strong>Observações:</strong> {{ titulo.observacoes || '-' }}</div>
+      <div class="toolbar">
+        <p-button [label]="tipo === 'receber' ? 'Receber total' : 'Pagar total'" (onClick)="abrirLiquidacao(true)" />
+        <p-button [label]="tipo === 'receber' ? 'Receber parcial' : 'Pagar parcial'" severity="secondary" (onClick)="abrirLiquidacao(false)" />
+        <p-button label="Gerar parcelas" severity="secondary" [outlined]="true" (onClick)="parcelasVisivel = true" />
+        <p-button label="Duplicar" severity="secondary" [outlined]="true" (onClick)="duplicar()" />
+        <p-button label="Cancelar" severity="warn" [outlined]="true" (onClick)="cancelar()" />
+        <p-button label="Excluir" severity="danger" [outlined]="true" (onClick)="excluir()" />
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Histórico</h2>
+      <p-table [value]="titulo.historico" [paginator]="true" [rows]="5">
+        <ng-template #header>
+          <tr>
+            <th>Quando</th>
+            <th>Ação</th>
+            <th>Descrição</th>
+            <th>Usuário</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-item>
+          <tr>
+            <td>{{ item.dataHora | dataBr:true }}</td>
+            <td>{{ item.acao }}</td>
+            <td>{{ item.descricao }}</td>
+            <td>{{ item.usuario }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top: 1rem">
+    <h2>{{ tipo === 'receber' ? 'Histórico de recebimentos' : 'Histórico de pagamentos' }}</h2>
+    <p-table [value]="titulo.liquidacoes" [paginator]="true" [rows]="5">
+      <ng-template #header>
+        <tr>
+          <th>Data</th>
+          <th>Valor</th>
+          <th>Desconto</th>
+          <th>Juros</th>
+          <th>Multa</th>
+          <th>Conta</th>
+          <th>Usuário</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>{{ item.data | dataBr }}</td>
+          <td>{{ item.valor | moeda }}</td>
+          <td>{{ item.desconto | moeda }}</td>
+          <td>{{ item.juros | moeda }}</td>
+          <td>{{ item.multa | moeda }}</td>
+          <td>{{ nomeConta(item.contaFinanceiraId) }}</td>
+          <td>{{ item.usuario }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}
+
+<p-dialog [header]="tipo === 'receber' ? 'Registrar recebimento' : 'Registrar pagamento'" [(visible)]="liquidacaoVisivel" [modal]="true" [style]="{ width: '520px' }">
+  <form class="form-grid" [formGroup]="liquidacaoForm">
+    <div class="field">
+      <label>Data</label>
+      <p-datepicker formControlName="data" dateFormat="dd/mm/yy" [showIcon]="true" />
+    </div>
+    <div class="field">
+      <label>Valor</label>
+      <p-inputnumber formControlName="valor" mode="currency" currency="BRL" locale="pt-BR" />
+    </div>
+    <div class="field">
+      <label>Desconto</label>
+      <p-inputnumber formControlName="desconto" mode="currency" currency="BRL" locale="pt-BR" />
+    </div>
+    <div class="field">
+      <label>Juros</label>
+      <p-inputnumber formControlName="juros" mode="currency" currency="BRL" locale="pt-BR" />
+    </div>
+    <div class="field">
+      <label>Multa</label>
+      <p-inputnumber formControlName="multa" mode="currency" currency="BRL" locale="pt-BR" />
+    </div>
+    <div class="field">
+      <label>Conta financeira</label>
+      <p-select formControlName="contaFinanceiraId" [options]="contas" optionLabel="nome" optionValue="id" />
+    </div>
+    <div class="field">
+      <label>{{ tipo === 'receber' ? 'Forma de recebimento' : 'Forma de pagamento' }}</label>
+      <p-select formControlName="formaId" [options]="formas" optionLabel="nome" optionValue="id" />
+    </div>
+    <div class="field full">
+      <label>Observações</label>
+      <textarea pTextarea rows="2" formControlName="observacoes"></textarea>
+    </div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="liquidacaoVisivel = false" />
+    <p-button label="Confirmar" (onClick)="confirmarLiquidacao()" />
+  </div>
+</p-dialog>
+
+<p-dialog header="Gerar parcelas" [(visible)]="parcelasVisivel" [modal]="true" [style]="{ width: '420px' }">
+  <form class="stack" [formGroup]="parcelasForm">
+    <div class="field">
+      <label>Quantidade de parcelas</label>
+      <p-inputnumber formControlName="quantidade" />
+    </div>
+    <div class="field">
+      <label>Intervalo em dias</label>
+      <p-inputnumber formControlName="intervaloDias" />
+    </div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="parcelasVisivel = false" />
+    <p-button label="Gerar" (onClick)="gerarParcelas()" />
+  </div>
+</p-dialog>

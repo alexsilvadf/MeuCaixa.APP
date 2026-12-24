@@ -1,0 +1,53 @@
+<app-page-header title="Contas financeiras" subtitle="Saldos atualizados pelas movimentações realizadas.">
+  <p-button label="Nova conta" icon="pi pi-plus" (onClick)="novo()" />
+</app-page-header>
+<div class="panel stack">
+  <input pInputText [(ngModel)]="busca" placeholder="Buscar conta" />
+  <p-table [value]="filtrados" [paginator]="true" [rows]="10">
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="nome">Nome <p-sort-icon field="nome" /></th>
+        <th>Banco</th>
+        <th>Agência</th>
+        <th>Número</th>
+        <th>Tipo</th>
+        <th>Saldo inicial</th>
+        <th>Saldo atual</th>
+        <th>Situação</th>
+        <th>Ações</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-item>
+      <tr>
+        <td>{{ item.nome }}</td>
+        <td>{{ item.banco }}</td>
+        <td>{{ item.agencia }}</td>
+        <td>{{ item.numero }}</td>
+        <td>{{ item.tipo }}</td>
+        <td>{{ item.saldoInicial | moeda }}</td>
+        <td>{{ item.saldoAtual | moeda }}</td>
+        <td><app-status-tag [status]="item.situacao" /></td>
+        <td class="toolbar">
+          <p-button icon="pi pi-pencil" [text]="true" (onClick)="editar(item)" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="excluir(item)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog header="Conta financeira" [(visible)]="dialog" [modal]="true" [style]="{ width: '520px' }">
+  <form class="form-grid" [formGroup]="form">
+    <div class="field"><label>Nome</label><input pInputText formControlName="nome" /></div>
+    <div class="field"><label>Banco</label><input pInputText formControlName="banco" /></div>
+    <div class="field"><label>Agência</label><input pInputText formControlName="agencia" /></div>
+    <div class="field"><label>Número</label><input pInputText formControlName="numero" /></div>
+    <div class="field"><label>Tipo</label><input pInputText formControlName="tipo" /></div>
+    <div class="field"><label>Saldo inicial</label><p-inputnumber formControlName="saldoInicial" mode="currency" currency="BRL" locale="pt-BR" /></div>
+    <div class="field"><label>Situação</label><p-select formControlName="situacao" [options]="situacoes" optionLabel="label" optionValue="value" /></div>
+  </form>
+  <div class="form-actions">
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="dialog = false" />
+    <p-button label="Salvar" (onClick)="salvar()" />
+  </div>
+</p-dialog>

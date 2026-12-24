@@ -1,0 +1,51 @@
+<app-page-header [title]="tituloPagina" subtitle="Consulte, filtre e acompanhe os títulos.">
+  <p-button label="Novo lançamento" icon="pi pi-plus" (onClick)="novo()" />
+</app-page-header>
+
+<div class="panel stack">
+  <div class="filters">
+    <input pInputText [(ngModel)]="busca" placeholder="Buscar documento, descrição ou pessoa" />
+    <p-select [options]="statusOpcoes" optionLabel="label" optionValue="value" [(ngModel)]="statusFiltro" placeholder="Status" />
+    <p-select
+      [options]="pessoas"
+      optionLabel="nome"
+      optionValue="id"
+      [(ngModel)]="pessoaFiltro"
+      [showClear]="true"
+      [filter]="true"
+      [placeholder]="tipo === 'receber' ? 'Cliente' : 'Fornecedor'"
+    />
+  </div>
+
+  <p-table [value]="filtrados" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50]" dataKey="id" [rowHover]="true">
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="numeroDocumento">Documento <p-sort-icon field="numeroDocumento" /></th>
+        <th pSortableColumn="pessoaNome">{{ tipo === 'receber' ? 'Cliente' : 'Fornecedor' }} <p-sort-icon field="pessoaNome" /></th>
+        <th pSortableColumn="descricao">Descrição <p-sort-icon field="descricao" /></th>
+        <th pSortableColumn="dataVencimento">Vencimento <p-sort-icon field="dataVencimento" /></th>
+        <th pSortableColumn="valorTotal">Valor <p-sort-icon field="valorTotal" /></th>
+        <th pSortableColumn="saldoAberto">Saldo <p-sort-icon field="saldoAberto" /></th>
+        <th pSortableColumn="statusAtual">Status <p-sort-icon field="statusAtual" /></th>
+        <th>Ações</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-item>
+      <tr [class.row-overdue]="item.statusAtual === 'Vencido'" [class.row-paid]="item.statusAtual === 'Recebido' || item.statusAtual === 'Pago'">
+        <td>{{ item.numeroDocumento }}</td>
+        <td>{{ item.pessoaNome }}</td>
+        <td>{{ item.descricao }}</td>
+        <td>{{ item.dataVencimento | dataBr }}</td>
+        <td>{{ item.valorTotal | moeda }}</td>
+        <td>{{ item.saldoAberto | moeda }}</td>
+        <td><app-status-tag [status]="item.statusAtual" /></td>
+        <td class="toolbar">
+          <p-button icon="pi pi-eye" [text]="true" (onClick)="abrir(item)" />
+          <a [routerLink]="[rotaBase, item.id, 'editar']"><p-button icon="pi pi-pencil" [text]="true" /></a>
+          <p-button icon="pi pi-copy" [text]="true" (onClick)="duplicar(item)" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="excluir(item)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
