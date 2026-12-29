@@ -4,6 +4,7 @@ import { Button } from 'primeng/button';
 import { AuthService } from '../../core/auth/auth.service';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 
 @Component({
   selector: 'app-header',
@@ -28,9 +29,17 @@ export class Header {
 
   restaurar(): void {
     this.feedback.confirmar('Restaurar os dados originais da demonstração? As alterações atuais serão perdidas.', () => {
-      this.cadastro.restaurarDemonstracao();
+      void this.executarRestauracao();
+    });
+  }
+
+  private async executarRestauracao(): Promise<void> {
+    try {
+      await this.cadastro.restaurarDemonstracao();
       this.feedback.sucesso('Dados da demonstração restaurados.');
       window.location.reload();
-    });
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

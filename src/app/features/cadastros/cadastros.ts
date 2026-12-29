@@ -9,6 +9,7 @@ import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { CadastroAuxiliarTipo } from '../../shared/models/models';
@@ -65,12 +66,16 @@ export class CadastrosPage implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       this.tipo = (params.get('tipo') as CadastroAuxiliarTipo) || 'categorias';
-      this.carregar();
+      void this.carregar();
     });
   }
 
-  carregar(): void {
-    this.itens = this.cadastro.listarAuxiliar(this.tipo);
+  async carregar(): Promise<void> {
+    try {
+      this.itens = await this.cadastro.listarAuxiliar(this.tipo);
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados() {
@@ -96,27 +101,35 @@ export class CadastrosPage implements OnInit {
     this.dialog = true;
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Informe o nome.');
       return;
     }
     try {
-      this.cadastro.salvarAuxiliar(this.tipo, this.form.getRawValue());
+      await this.cadastro.salvarAuxiliar(this.tipo, this.form.getRawValue());
       this.feedback.sucesso('Cadastro salvo.');
       this.dialog = false;
-      this.carregar();
+      await this.carregar();
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
   excluir(item: Record<string, unknown>): void {
     this.feedback.confirmar(`Excluir ${item['nome']}?`, () => {
-      this.cadastro.excluirAuxiliar(this.tipo, String(item['id']));
-      this.feedback.sucesso('Registro excluído.');
-      this.carregar();
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: Record<string, unknown>): Promise<void> {
+    try {
+      await this.cadastro.excluirAuxiliar(this.tipo, String(item['id']));
+      this.feedback.sucesso('Registro excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

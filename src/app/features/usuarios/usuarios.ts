@@ -7,9 +7,10 @@ import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
-import { Usuario } from '../../shared/models/models';
+import { Perfil, Usuario } from '../../shared/models/models';
 
 @Component({
   selector: 'app-usuarios',
@@ -20,6 +21,7 @@ export class UsuariosPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   busca = '';
   itens: Usuario[] = [];
+  perfis: Perfil[] = [];
   dialog = false;
   situacoes = [
     { label: 'Ativo', value: 'Ativo' },
@@ -40,12 +42,18 @@ export class UsuariosPage implements OnInit {
     private readonly feedback: FeedbackService,
   ) {}
 
-  get perfis() {
-    return this.cadastro.perfis();
+  ngOnInit(): void {
+    void this.carregar();
   }
 
-  ngOnInit(): void {
-    this.itens = this.cadastro.usuarios();
+  async carregar(): Promise<void> {
+    try {
+      const [usuarios, perfis] = await Promise.all([this.cadastro.usuarios(), this.cadastro.perfis()]);
+      this.itens = usuarios;
+      this.perfis = perfis;
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados() {
@@ -54,7 +62,7 @@ export class UsuariosPage implements OnInit {
   }
 
   nomePerfil(id: string): string {
-    return this.cadastro.perfil(id)?.nome ?? '-';
+    return this.perfis.find((item) => item.id === id)?.nome ?? '-';
   }
 
   novo(): void {
@@ -67,34 +75,38 @@ export class UsuariosPage implements OnInit {
     this.dialog = true;
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Preencha os campos obrigatórios.');
       return;
     }
     try {
-      this.cadastro.salvarUsuario({
+      await this.cadastro.salvarUsuario({
         ...this.form.getRawValue(),
         situacao: this.form.controls.situacao.value as 'Ativo' | 'Inativo',
       });
       this.feedback.sucesso('Usuário salvo.');
       this.dialog = false;
-      this.itens = this.cadastro.usuarios();
+      await this.carregar();
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
   excluir(item: Usuario): void {
     this.feedback.confirmar(`Excluir o usuário ${item.nome}?`, () => {
-      try {
-        this.cadastro.excluirUsuario(item.id);
-        this.feedback.sucesso('Usuário excluído.');
-        this.itens = this.cadastro.usuarios();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: Usuario): Promise<void> {
+    try {
+      await this.cadastro.excluirUsuario(item.id);
+      this.feedback.sucesso('Usuário excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

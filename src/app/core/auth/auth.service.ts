@@ -1,102 +1,85 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
+import { ApiClient } from '../api/api-client.service';
+import { mensagemErro } from '../api/api-error';
 import { SessaoUsuario } from '../../shared/models/models';
-import { DataStoreService } from '../../data/repositories/data-store.service';
+import { TokenStorageService } from './token-storage.service';
 
-const SESSION_KEY = 'meucaixa.session';
-const REMEMBER_KEY = 'meucaixa.remember';
+interface LoginResponseApi {
+  token: string;
+  usuarioId: string;
+  nome: string;
+  usuario: string;
+  email: string;
+  perfilId: string;
+  perfilNome: string;
+  permissoes: string[];
+  manterConectado: boolean;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly sessaoSignal = signal<SessaoUsuario | null>(this.readSession());
+  private readonly api = inject(ApiClient);
+  private readonly storage = inject(TokenStorageService);
 
-  readonly sessao = this.sessaoSignal.asReadonly();
-  readonly autenticado = computed(() => this.sessaoSignal() !== null);
-  readonly isAdmin = computed(() => this.sessaoSignal()?.perfilNome === 'Administrador');
+  readonly sessao = this.storage.sessao;
+  readonly autenticado = computed(() => this.storage.sessao() !== null && !!this.storage.token());
+  readonly isAdmin = computed(() => this.storage.sessao()?.perfilNome === 'Administrador');
 
-  constructor(private readonly store: DataStoreService) {}
-
-  login(identificador: string, senha: string, manterConectado: boolean): { ok: boolean; mensagem?: string } {
-    const db = this.store.snapshot();
-    const termo = identificador.trim().toLowerCase();
-    const usuario = db.usuarios.find(
-      (item) =>
-        item.situacao === 'Ativo' &&
-        (item.usuario.toLowerCase() === termo || item.email.toLowerCase() === termo),
-    );
-
-    if (!usuario || usuario.senha !== senha) {
-      return { ok: false, mensagem: 'Usuário ou senha inválidos.' };
+  async login(identificador: string, senha: string, manterConectado: boolean): Promise<{ ok: boolean; mensagem?: string }> {
+    try {
+      const resposta = await this.api.post<LoginResponseApi>('/api/Autenticacao/autenticar', {
+        identificador,
+        usuario: identificador,
+        email: identificador,
+        senha,
+        manterConectado,
+      });
+      const sessao: SessaoUsuario = {
+        token: resposta.token,
+        usuarioId: resposta.usuarioId,
+        nome: resposta.nome,
+        usuario: resposta.usuario,
+        email: resposta.email,
+        perfilId: resposta.perfilId,
+        perfilNome: resposta.perfilNome,
+        permissoes: resposta.permissoes ?? [],
+        manterConectado,
+      };
+      this.storage.save(sessao);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, mensagem: mensagemErro(error, 'Usuário ou senha inválidos.') };
     }
-
-    const perfil = db.perfis.find((item) => item.id === usuario.perfilId);
-    if (!perfil || perfil.situacao !== 'Ativo') {
-      return { ok: false, mensagem: 'Perfil de acesso inativo.' };
-    }
-
-    const sessao: SessaoUsuario = {
-      usuarioId: usuario.id,
-      nome: usuario.nome,
-      usuario: usuario.usuario,
-      email: usuario.email,
-      perfilId: perfil.id,
-      perfilNome: perfil.nome,
-      permissoes: perfil.permissoes,
-      manterConectado,
-    };
-
-    this.sessaoSignal.set(sessao);
-    const payload = JSON.stringify(sessao);
-    sessionStorage.setItem(SESSION_KEY, payload);
-    if (manterConectado) {
-      localStorage.setItem(REMEMBER_KEY, payload);
-    } else {
-      localStorage.removeItem(REMEMBER_KEY);
-    }
-    return { ok: true };
   }
 
   logout(): void {
-    this.sessaoSignal.set(null);
-    sessionStorage.removeItem(SESSION_KEY);
-    localStorage.removeItem(REMEMBER_KEY);
+    this.storage.clear();
   }
 
   hasPermission(permission: string): boolean {
-    const sessao = this.sessaoSignal();
+    const sessao = this.storage.sessao();
     if (!sessao) {
       return false;
     }
     return sessao.permissoes.includes('*') || sessao.permissoes.includes(permission);
   }
 
-  validarAdministrador(identificador: string, senha: string): boolean {
-    const db = this.store.snapshot();
-    const termo = identificador.trim().toLowerCase();
-    const usuario = db.usuarios.find(
-      (item) =>
-        item.situacao === 'Ativo' &&
-        (item.usuario.toLowerCase() === termo || item.email.toLowerCase() === termo),
-    );
-    if (!usuario || usuario.senha !== senha) {
+  async validarAdministrador(identificador: string, senha: string): Promise<boolean> {
+    try {
+      const resposta = await this.api.post<LoginResponseApi>('/api/Autenticacao/autenticar', {
+        identificador,
+        usuario: identificador,
+        email: identificador,
+        senha,
+        manterConectado: false,
+      });
+      return resposta.perfilNome === 'Administrador' || (resposta.permissoes ?? []).includes('*');
+    } catch {
       return false;
     }
-    const perfil = db.perfis.find((item) => item.id === usuario.perfilId);
-    return perfil?.nome === 'Administrador';
   }
 
   nomeAtual(): string {
-    return this.sessaoSignal()?.nome ?? 'Sistema';
-  }
-
-  private readSession(): SessaoUsuario | null {
-    const raw = sessionStorage.getItem(SESSION_KEY) ?? localStorage.getItem(REMEMBER_KEY);
-    if (!raw) {
-      return null;
-    }
-    try {
-      return JSON.parse(raw) as SessaoUsuario;
-    } catch {
-      return null;
-    }
+    return this.storage.sessao()?.nome ?? 'Sistema';
   }
 }

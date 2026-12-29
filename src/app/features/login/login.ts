@@ -17,6 +17,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginPage {
   private readonly fb = inject(FormBuilder);
   erro = '';
+  enviando = false;
 
   readonly form = this.fb.nonNullable.group({
     identificador: ['', Validators.required],
@@ -29,7 +30,7 @@ export class LoginPage {
     private readonly router: Router,
   ) {}
 
-  entrar(): void {
+  async entrar(): Promise<void> {
     this.erro = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -37,11 +38,16 @@ export class LoginPage {
       return;
     }
     const { identificador, senha, manterConectado } = this.form.getRawValue();
-    const resultado = this.auth.login(identificador, senha, manterConectado);
-    if (!resultado.ok) {
-      this.erro = resultado.mensagem ?? 'Não foi possível entrar.';
-      return;
+    this.enviando = true;
+    try {
+      const resultado = await this.auth.login(identificador, senha, manterConectado);
+      if (!resultado.ok) {
+        this.erro = resultado.mensagem ?? 'Não foi possível entrar.';
+        return;
+      }
+      await this.router.navigateByUrl('/dashboard');
+    } finally {
+      this.enviando = false;
     }
-    this.router.navigateByUrl('/dashboard');
   }
 }

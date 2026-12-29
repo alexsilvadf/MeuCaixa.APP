@@ -9,6 +9,7 @@ import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { TituloService } from '../../core/services/titulo.service';
 import { TituloStatusService } from '../../core/services/titulo-status.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { TipoTitulo, Titulo } from '../models/models';
 import { DataBrPipe } from '../pipes/data-br.pipe';
 import { MoedaPipe } from '../pipes/moeda.pipe';
@@ -62,20 +63,23 @@ export class TituloList implements OnInit {
   }
 
   ngOnInit(): void {
-    this.carregar();
+    void this.carregar();
   }
 
-  carregar(): void {
-    this.pessoas =
-      this.tipo === 'receber'
-        ? this.cadastro.clientes().map((item) => ({ id: item.id, nome: item.nome }))
-        : this.cadastro.fornecedores().map((item) => ({ id: item.id, nome: item.nome }));
-
-    this.itens = this.titulos.listar(this.tipo).map((item) => ({
-      ...item,
-      pessoaNome: this.pessoas.find((pessoa) => pessoa.id === item.pessoaId)?.nome ?? '-',
-      statusAtual: this.status.status(item),
-    }));
+  async carregar(): Promise<void> {
+    try {
+      const pessoas =
+        this.tipo === 'receber' ? await this.cadastro.clientes() : await this.cadastro.fornecedores();
+      this.pessoas = pessoas.map((item) => ({ id: item.id, nome: item.nome }));
+      const titulos = await this.titulos.listar(this.tipo);
+      this.itens = titulos.map((item) => ({
+        ...item,
+        pessoaNome: this.pessoas.find((pessoa) => pessoa.id === item.pessoaId)?.nome ?? '-',
+        statusAtual: item.status || this.status.status(item),
+      }));
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados(): TituloView[] {
@@ -98,25 +102,29 @@ export class TituloList implements OnInit {
     this.router.navigate([this.rotaBase, item.id]);
   }
 
-  duplicar(item: TituloView): void {
+  async duplicar(item: TituloView): Promise<void> {
     try {
-      const copia = this.titulos.duplicar(this.tipo, item.id);
+      const copia = await this.titulos.duplicar(this.tipo, item.id);
       this.feedback.sucesso('Lançamento duplicado.');
       this.router.navigate([this.rotaBase, copia.id]);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
   excluir(item: TituloView): void {
     this.feedback.confirmar(`Excluir o título ${item.numeroDocumento}?`, () => {
-      try {
-        this.titulos.excluir(this.tipo, item.id);
-        this.feedback.sucesso('Título excluído.');
-        this.carregar();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: TituloView): Promise<void> {
+    try {
+      await this.titulos.excluir(this.tipo, item.id);
+      this.feedback.sucesso('Título excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

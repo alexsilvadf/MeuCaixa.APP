@@ -8,6 +8,7 @@ import { TableModule } from 'primeng/table';
 import { Textarea } from 'primeng/textarea';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { Perfil } from '../../shared/models/models';
@@ -39,7 +40,15 @@ export class PerfisPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.itens = this.cadastro.perfis();
+    void this.carregar();
+  }
+
+  async carregar(): Promise<void> {
+    try {
+      this.itens = await this.cadastro.perfis();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   novo(): void {
@@ -58,7 +67,7 @@ export class PerfisPage implements OnInit {
     this.dialog = true;
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Informe o nome do perfil.');
@@ -66,7 +75,7 @@ export class PerfisPage implements OnInit {
     }
     const value = this.form.getRawValue();
     try {
-      this.cadastro.salvarPerfil({
+      await this.cadastro.salvarPerfil({
         id: value.id,
         nome: value.nome,
         descricao: value.descricao,
@@ -75,21 +84,25 @@ export class PerfisPage implements OnInit {
       });
       this.feedback.sucesso('Perfil salvo.');
       this.dialog = false;
-      this.itens = this.cadastro.perfis();
+      await this.carregar();
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
   excluir(item: Perfil): void {
     this.feedback.confirmar(`Excluir o perfil ${item.nome}?`, () => {
-      try {
-        this.cadastro.excluirPerfil(item.id);
-        this.feedback.sucesso('Perfil excluído.');
-        this.itens = this.cadastro.perfis();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: Perfil): Promise<void> {
+    try {
+      await this.cadastro.excluirPerfil(item.id);
+      this.feedback.sucesso('Perfil excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

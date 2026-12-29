@@ -5,6 +5,8 @@ import { DatePicker } from 'primeng/datepicker';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { FluxoCaixaService, FluxoResumo } from '../../core/services/fluxo-caixa.service';
+import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { VisaoFluxo } from '../../shared/models/models';
 import { DataBrPipe } from '../../shared/pipes/data-br.pipe';
@@ -29,15 +31,21 @@ export class FluxoCaixaPage implements OnInit {
     { label: 'Período personalizado', value: 'periodo' },
   ];
 
-  constructor(private readonly fluxo: FluxoCaixaService) {}
+  constructor(
+    private readonly fluxo: FluxoCaixaService,
+    private readonly feedback: FeedbackService,
+  ) {}
 
   ngOnInit(): void {
-    this.atualizar();
+    void this.atualizar();
   }
 
-  atualizar(): void {
-    const periodo = this.fluxo.periodoPorVisao(this.visao, this.toIso(this.referencia), this.toIso(this.inicio), this.toIso(this.fim));
-    this.resumo = this.fluxo.consultar(periodo);
+  async atualizar(): Promise<void> {
+    try {
+      this.resumo = await this.fluxo.consultar(this.visao, this.toIso(this.referencia), this.toIso(this.inicio), this.toIso(this.fim));
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   rotaTitulo(item: { tituloId: string; origem: string }): string[] | null {

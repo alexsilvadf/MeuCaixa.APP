@@ -103,6 +103,7 @@ export interface ContaFinanceira {
   tipo: string;
   saldoInicial: number;
   situacao: SituacaoCadastro;
+  saldoAtual?: number;
 }
 
 export interface Categoria {
@@ -165,6 +166,7 @@ export interface Titulo {
   liquidacoes: Liquidacao[];
   historico: HistoricoItem[];
   autorizacaoCredito: boolean;
+  status?: string;
 }
 
 export interface Movimentacao {
@@ -200,6 +202,7 @@ export interface AppDatabase {
 }
 
 export interface SessaoUsuario {
+  token: string;
   usuarioId: string;
   nome: string;
   usuario: string;
@@ -235,6 +238,8 @@ export interface TituloFormValue {
   observacoes: string;
   condicaoPagamentoId?: string;
   autorizacaoCredito?: boolean;
+  autorizacaoUsuario?: string;
+  autorizacaoSenha?: string;
 }
 
 export interface LiquidacaoFormValue {

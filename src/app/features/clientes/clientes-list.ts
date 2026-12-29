@@ -7,6 +7,7 @@ import { TableModule } from 'primeng/table';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { CreditoService } from '../../core/services/credito.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { Cliente, CreditoCliente } from '../../shared/models/models';
@@ -33,11 +34,18 @@ export class ClientesListPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.carregar();
+    void this.carregar();
   }
 
-  carregar(): void {
-    this.itens = this.cadastro.clientes().map((item) => ({ ...item, credito: this.credito.calcular(item) }));
+  async carregar(): Promise<void> {
+    try {
+      const clientes = await this.cadastro.clientes();
+      this.itens = await Promise.all(
+        clientes.map(async (item) => ({ ...item, credito: await this.credito.calcular(item.id) })),
+      );
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados(): ClienteView[] {
@@ -51,13 +59,17 @@ export class ClientesListPage implements OnInit {
 
   excluir(item: ClienteView): void {
     this.feedback.confirmar(`Excluir o cliente ${item.nome}?`, () => {
-      try {
-        this.cadastro.excluirCliente(item.id);
-        this.feedback.sucesso('Cliente excluído.');
-        this.carregar();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: ClienteView): Promise<void> {
+    try {
+      await this.cadastro.excluirCliente(item.id);
+      this.feedback.sucesso('Cliente excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

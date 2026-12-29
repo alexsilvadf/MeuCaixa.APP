@@ -9,6 +9,7 @@ import { TableModule } from 'primeng/table';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { ContaSaldoService } from '../../core/services/conta-saldo.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { ContaFinanceira } from '../../shared/models/models';
@@ -46,11 +47,15 @@ export class ContasFinanceirasPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.carregar();
+    void this.carregar();
   }
 
-  carregar(): void {
-    this.itens = this.saldos.saldos();
+  async carregar(): Promise<void> {
+    try {
+      this.itens = await this.saldos.saldos();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados() {
@@ -68,34 +73,38 @@ export class ContasFinanceirasPage implements OnInit {
     this.dialog = true;
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Preencha os campos obrigatórios.');
       return;
     }
     try {
-      this.cadastro.salvarContaFinanceira({
+      await this.cadastro.salvarContaFinanceira({
         ...this.form.getRawValue(),
         situacao: this.form.controls.situacao.value as 'Ativo' | 'Inativo',
       });
       this.feedback.sucesso('Conta financeira salva.');
       this.dialog = false;
-      this.carregar();
+      await this.carregar();
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
   excluir(item: ContaFinanceira): void {
     this.feedback.confirmar(`Excluir a conta ${item.nome}?`, () => {
-      try {
-        this.cadastro.excluirContaFinanceira(item.id);
-        this.feedback.sucesso('Conta excluída.');
-        this.carregar();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: ContaFinanceira): Promise<void> {
+    try {
+      await this.cadastro.excluirContaFinanceira(item.id);
+      this.feedback.sucesso('Conta excluída.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

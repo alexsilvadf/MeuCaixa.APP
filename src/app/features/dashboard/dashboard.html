@@ -26,7 +26,7 @@
 <div class="list-grid" style="margin-top: 1rem">
   <div class="panel">
     <h2>Receber com vencimento hoje</h2>
-    <p-table [value]="receberHoje()" [rows]="5" [paginator]="true">
+    <p-table [value]="receberHoje" [rows]="5" [paginator]="true">
       <ng-template #header><tr><th>Cliente</th><th>Documento</th><th>Saldo</th></tr></ng-template>
       <ng-template #body let-item>
         <tr>
@@ -39,7 +39,7 @@
   </div>
   <div class="panel">
     <h2>Pagar com vencimento hoje</h2>
-    <p-table [value]="pagarHoje()" [rows]="5" [paginator]="true">
+    <p-table [value]="pagarHoje" [rows]="5" [paginator]="true">
       <ng-template #header><tr><th>Fornecedor</th><th>Documento</th><th>Saldo</th></tr></ng-template>
       <ng-template #body let-item>
         <tr>
@@ -52,7 +52,7 @@
   </div>
   <div class="panel">
     <h2>Próximos vencimentos</h2>
-    <p-table [value]="proximos()" [rows]="5" [paginator]="true">
+    <p-table [value]="proximos" [rows]="5" [paginator]="true">
       <ng-template #header><tr><th>Documento</th><th>Vencimento</th><th>Status</th><th>Saldo</th></tr></ng-template>
       <ng-template #body let-item>
         <tr>
@@ -68,7 +68,7 @@
   </div>
   <div class="panel">
     <h2>Últimos recebimentos</h2>
-    <p-table [value]="ultimosRecebimentos()" [rows]="5" [paginator]="true">
+    <p-table [value]="ultimosRecebimentos" [rows]="5" [paginator]="true">
       <ng-template #header><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></ng-template>
       <ng-template #body let-item>
         <tr>
@@ -87,7 +87,7 @@
   </div>
   <div class="panel">
     <h2>Últimos pagamentos</h2>
-    <p-table [value]="ultimosPagamentos()" [rows]="5" [paginator]="true">
+    <p-table [value]="ultimosPagamentos" [rows]="5" [paginator]="true">
       <ng-template #header><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></ng-template>
       <ng-template #body let-item>
         <tr>

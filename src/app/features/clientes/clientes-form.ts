@@ -8,6 +8,7 @@ import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 
 @Component({
@@ -55,26 +56,31 @@ export class ClientesFormPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    void this.carregar();
+  }
+
+  async carregar(): Promise<void> {
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
-    if (this.id) {
-      const atual = this.cadastro.cliente(this.id);
-      if (!atual) {
-        this.feedback.erro('Cliente não encontrado.');
-        this.router.navigateByUrl('/clientes');
-        return;
-      }
+    if (!this.id) {
+      return;
+    }
+    try {
+      const atual = await this.cadastro.cliente(this.id);
       this.form.patchValue(atual);
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error, 'Cliente não encontrado.'));
+      this.router.navigateByUrl('/clientes');
     }
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Preencha os campos obrigatórios.');
       return;
     }
     try {
-      const salvo = this.cadastro.salvarCliente({
+      const salvo = await this.cadastro.salvarCliente({
         id: this.id,
         ...this.form.getRawValue(),
         tipoPessoa: this.form.controls.tipoPessoa.value as 'Fisica' | 'Juridica',
@@ -83,7 +89,7 @@ export class ClientesFormPage implements OnInit {
       this.feedback.sucesso('Cliente salvo.');
       this.router.navigate(['/clientes', salvo.id]);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 }

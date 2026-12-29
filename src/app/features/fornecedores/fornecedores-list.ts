@@ -6,6 +6,7 @@ import { InputText } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { Fornecedor } from '../../shared/models/models';
@@ -26,7 +27,15 @@ export class FornecedoresListPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.itens = this.cadastro.fornecedores();
+    void this.carregar();
+  }
+
+  async carregar(): Promise<void> {
+    try {
+      this.itens = await this.cadastro.fornecedores();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   get filtrados(): Fornecedor[] {
@@ -40,13 +49,17 @@ export class FornecedoresListPage implements OnInit {
 
   excluir(item: Fornecedor): void {
     this.feedback.confirmar(`Excluir o fornecedor ${item.nome}?`, () => {
-      try {
-        this.cadastro.excluirFornecedor(item.id);
-        this.feedback.sucesso('Fornecedor excluído.');
-        this.itens = this.cadastro.fornecedores();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao(item);
     });
+  }
+
+  private async executarExclusao(item: Fornecedor): Promise<void> {
+    try {
+      await this.cadastro.excluirFornecedor(item.id);
+      this.feedback.sucesso('Fornecedor excluído.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }

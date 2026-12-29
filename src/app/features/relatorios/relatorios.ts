@@ -9,8 +9,18 @@ import { CadastroService } from '../../core/services/cadastro.service';
 import { ExportService } from '../../core/services/export.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { RELATORIOS, RelatorioId, RelatorioService, formatarCelula } from '../../core/services/relatorio.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
-import { RelatorioFiltro, RelatorioResultado } from '../../shared/models/models';
+import {
+  Categoria,
+  CentroCusto,
+  Cliente,
+  ContaFinanceira,
+  FormaFinanceira,
+  Fornecedor,
+  RelatorioFiltro,
+  RelatorioResultado,
+} from '../../shared/models/models';
 import { addDaysIso, parseIsoDate, todayIso } from '../../shared/utils/format';
 
 @Component({
@@ -31,6 +41,12 @@ export class RelatoriosPage implements OnInit {
   contaFinanceiraId = '';
   formaId = '';
   resultado: RelatorioResultado | null = null;
+  clientes: Cliente[] = [];
+  fornecedores: Fornecedor[] = [];
+  categorias: Categoria[] = [];
+  centros: CentroCusto[] = [];
+  contas: ContaFinanceira[] = [];
+  formas: FormaFinanceira[] = [];
   statusOpcoes = [
     { label: 'Todos', value: '' },
     { label: 'Pendente', value: 'Pendente' },
@@ -49,31 +65,39 @@ export class RelatoriosPage implements OnInit {
     private readonly feedback: FeedbackService,
   ) {}
 
-  get clientes() {
-    return this.cadastro.clientes();
-  }
-  get fornecedores() {
-    return this.cadastro.fornecedores();
-  }
-  get categorias() {
-    return this.cadastro.categorias();
-  }
-  get centros() {
-    return this.cadastro.centrosCusto();
-  }
-  get contas() {
-    return this.cadastro.contasFinanceiras();
-  }
-  get formas() {
-    return [...this.cadastro.formasPagamento(), ...this.cadastro.formasRecebimento()];
-  }
-
   ngOnInit(): void {
-    this.gerar();
+    void this.iniciar();
   }
 
-  gerar(): void {
-    this.resultado = this.relatorio.gerar(this.relatorioId, this.filtro());
+  async iniciar(): Promise<void> {
+    try {
+      const [clientes, fornecedores, categorias, centros, contas, formasPagamento, formasRecebimento] = await Promise.all([
+        this.cadastro.clientes(),
+        this.cadastro.fornecedores(),
+        this.cadastro.categorias(),
+        this.cadastro.centrosCusto(),
+        this.cadastro.contasFinanceiras(),
+        this.cadastro.formasPagamento(),
+        this.cadastro.formasRecebimento(),
+      ]);
+      this.clientes = clientes;
+      this.fornecedores = fornecedores;
+      this.categorias = categorias;
+      this.centros = centros;
+      this.contas = contas;
+      this.formas = [...formasPagamento, ...formasRecebimento];
+      await this.gerar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
+  }
+
+  async gerar(): Promise<void> {
+    try {
+      this.resultado = await this.relatorio.gerar(this.relatorioId, this.filtro());
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 
   excel(): void {
@@ -97,7 +121,7 @@ export class RelatoriosPage implements OnInit {
     try {
       this.exportacao.imprimir(this.resultado);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DataStoreService } from '../../data/repositories/data-store.service';
+import { ApiClient } from '../api/api-client.service';
 import {
   CadastroAuxiliarTipo,
   Categoria,
@@ -13,270 +13,146 @@ import {
   TipoDocumento,
   Usuario,
 } from '../../shared/models/models';
-import { newId } from '../../shared/utils/format';
+
+const AUXILIAR_ROTA: Record<CadastroAuxiliarTipo, string> = {
+  categorias: '/api/Categorias',
+  centrosCusto: '/api/CentrosCusto',
+  formasPagamento: '/api/FormasPagamento',
+  formasRecebimento: '/api/FormasRecebimento',
+  tiposDocumento: '/api/TiposDocumento',
+  condicoesPagamento: '/api/CondicoesPagamento',
+};
 
 @Injectable({ providedIn: 'root' })
 export class CadastroService {
-  constructor(private readonly store: DataStoreService) {}
+  constructor(private readonly api: ApiClient) {}
 
-  clientes(): Cliente[] {
-    return this.store.snapshot().clientes;
+  clientes(): Promise<Cliente[]> {
+    return this.api.get<Cliente[]>('/api/Clientes');
   }
 
-  cliente(id: string): Cliente | undefined {
-    return this.clientes().find((item) => item.id === id);
+  cliente(id: string): Promise<Cliente> {
+    return this.api.get<Cliente>(`/api/Clientes/${id}`);
   }
 
-  salvarCliente(cliente: Cliente): Cliente {
-    this.validarNomeDocumento(cliente.nome, cliente.cpfCnpj);
-    if (cliente.limiteCredito < 0 || cliente.prazoPadraoDias < 0) {
-      throw new Error('Limite de crédito e prazo não podem ser negativos.');
-    }
-    const registro = { ...cliente, id: cliente.id || newId() };
-    this.store.mutate((db) => {
-      const index = db.clientes.findIndex((item) => item.id === registro.id);
-      if (index >= 0) {
-        db.clientes[index] = registro;
-      } else {
-        db.clientes.push(registro);
-      }
-    });
-    return registro;
+  salvarCliente(cliente: Cliente): Promise<Cliente> {
+    return cliente.id
+      ? this.api.put<Cliente>(`/api/Clientes/${cliente.id}`, cliente)
+      : this.api.post<Cliente>('/api/Clientes', cliente);
   }
 
-  excluirCliente(id: string): void {
-    const db = this.store.snapshot();
-    if (db.titulosReceber.some((item) => item.pessoaId === id)) {
-      throw new Error('Não é possível excluir cliente com títulos vinculados.');
-    }
-    this.store.mutate((state) => {
-      state.clientes = state.clientes.filter((item) => item.id !== id);
-    });
+  excluirCliente(id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`/api/Clientes/${id}`);
   }
 
-  fornecedores(): Fornecedor[] {
-    return this.store.snapshot().fornecedores;
+  fornecedores(): Promise<Fornecedor[]> {
+    return this.api.get<Fornecedor[]>('/api/Fornecedores');
   }
 
-  fornecedor(id: string): Fornecedor | undefined {
-    return this.fornecedores().find((item) => item.id === id);
+  fornecedor(id: string): Promise<Fornecedor> {
+    return this.api.get<Fornecedor>(`/api/Fornecedores/${id}`);
   }
 
-  salvarFornecedor(fornecedor: Fornecedor): Fornecedor {
-    this.validarNomeDocumento(fornecedor.nome, fornecedor.cpfCnpj);
-    const registro = { ...fornecedor, id: fornecedor.id || newId() };
-    this.store.mutate((db) => {
-      const index = db.fornecedores.findIndex((item) => item.id === registro.id);
-      if (index >= 0) {
-        db.fornecedores[index] = registro;
-      } else {
-        db.fornecedores.push(registro);
-      }
-    });
-    return registro;
+  salvarFornecedor(fornecedor: Fornecedor): Promise<Fornecedor> {
+    return fornecedor.id
+      ? this.api.put<Fornecedor>(`/api/Fornecedores/${fornecedor.id}`, fornecedor)
+      : this.api.post<Fornecedor>('/api/Fornecedores', fornecedor);
   }
 
-  excluirFornecedor(id: string): void {
-    const db = this.store.snapshot();
-    if (db.titulosPagar.some((item) => item.pessoaId === id)) {
-      throw new Error('Não é possível excluir fornecedor com títulos vinculados.');
-    }
-    this.store.mutate((state) => {
-      state.fornecedores = state.fornecedores.filter((item) => item.id !== id);
-    });
+  excluirFornecedor(id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`/api/Fornecedores/${id}`);
   }
 
-  contasFinanceiras(): ContaFinanceira[] {
-    return this.store.snapshot().contasFinanceiras;
+  contasFinanceiras(): Promise<ContaFinanceira[]> {
+    return this.api.get<ContaFinanceira[]>('/api/ContasFinanceiras');
   }
 
-  contaFinanceira(id: string): ContaFinanceira | undefined {
-    return this.contasFinanceiras().find((item) => item.id === id);
+  contaFinanceira(id: string): Promise<ContaFinanceira> {
+    return this.api.get<ContaFinanceira>(`/api/ContasFinanceiras/${id}`);
   }
 
-  salvarContaFinanceira(conta: ContaFinanceira): ContaFinanceira {
-    if (!conta.nome.trim()) {
-      throw new Error('Informe o nome da conta.');
-    }
-    if (conta.saldoInicial < 0) {
-      throw new Error('O saldo inicial não pode ser negativo.');
-    }
-    const registro = { ...conta, id: conta.id || newId() };
-    this.store.mutate((db) => {
-      const index = db.contasFinanceiras.findIndex((item) => item.id === registro.id);
-      if (index >= 0) {
-        db.contasFinanceiras[index] = registro;
-      } else {
-        db.contasFinanceiras.push(registro);
-      }
-    });
-    return registro;
+  salvarContaFinanceira(conta: ContaFinanceira): Promise<ContaFinanceira> {
+    return conta.id
+      ? this.api.put<ContaFinanceira>(`/api/ContasFinanceiras/${conta.id}`, conta)
+      : this.api.post<ContaFinanceira>('/api/ContasFinanceiras', conta);
   }
 
-  excluirContaFinanceira(id: string): void {
-    const db = this.store.snapshot();
-    if (db.movimentacoes.some((item) => item.contaFinanceiraId === id)) {
-      throw new Error('Não é possível excluir conta com movimentações.');
-    }
-    this.store.mutate((state) => {
-      state.contasFinanceiras = state.contasFinanceiras.filter((item) => item.id !== id);
-    });
+  excluirContaFinanceira(id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`/api/ContasFinanceiras/${id}`);
   }
 
-  categorias(): Categoria[] {
-    return this.store.snapshot().categorias;
+  categorias(): Promise<Categoria[]> {
+    return this.api.get<Categoria[]>('/api/Categorias');
   }
 
-  centrosCusto(): CentroCusto[] {
-    return this.store.snapshot().centrosCusto;
+  centrosCusto(): Promise<CentroCusto[]> {
+    return this.api.get<CentroCusto[]>('/api/CentrosCusto');
   }
 
-  formasPagamento(): FormaFinanceira[] {
-    return this.store.snapshot().formasPagamento;
+  formasPagamento(): Promise<FormaFinanceira[]> {
+    return this.api.get<FormaFinanceira[]>('/api/FormasPagamento');
   }
 
-  formasRecebimento(): FormaFinanceira[] {
-    return this.store.snapshot().formasRecebimento;
+  formasRecebimento(): Promise<FormaFinanceira[]> {
+    return this.api.get<FormaFinanceira[]>('/api/FormasRecebimento');
   }
 
-  tiposDocumento(): TipoDocumento[] {
-    return this.store.snapshot().tiposDocumento;
+  tiposDocumento(): Promise<TipoDocumento[]> {
+    return this.api.get<TipoDocumento[]>('/api/TiposDocumento');
   }
 
-  condicoesPagamento(): CondicaoPagamento[] {
-    return this.store.snapshot().condicoesPagamento;
+  condicoesPagamento(): Promise<CondicaoPagamento[]> {
+    return this.api.get<CondicaoPagamento[]>('/api/CondicoesPagamento');
   }
 
-  usuarios(): Usuario[] {
-    return this.store.snapshot().usuarios;
+  usuarios(): Promise<Usuario[]> {
+    return this.api.get<Usuario[]>('/api/Usuarios');
   }
 
-  usuario(id: string): Usuario | undefined {
-    return this.usuarios().find((item) => item.id === id);
+  usuario(id: string): Promise<Usuario> {
+    return this.api.get<Usuario>(`/api/Usuarios/${id}`);
   }
 
-  salvarUsuario(usuario: Usuario): Usuario {
-    if (!usuario.nome.trim() || !usuario.usuario.trim() || !usuario.email.trim()) {
-      throw new Error('Preencha nome, usuário e e-mail.');
-    }
-    if (!usuario.id && !usuario.senha) {
-      throw new Error('Informe a senha do novo usuário.');
-    }
-    const db = this.store.snapshot();
-    const duplicado = db.usuarios.find(
-      (item) =>
-        item.id !== usuario.id &&
-        (item.usuario.toLowerCase() === usuario.usuario.toLowerCase() ||
-          item.email.toLowerCase() === usuario.email.toLowerCase()),
-    );
-    if (duplicado) {
-      throw new Error('Já existe usuário com este login ou e-mail.');
-    }
-    const atual = db.usuarios.find((item) => item.id === usuario.id);
-    const registro: Usuario = {
-      ...usuario,
-      id: usuario.id || newId(),
-      senha: usuario.senha || atual?.senha || '',
-    };
-    this.store.mutate((state) => {
-      const index = state.usuarios.findIndex((item) => item.id === registro.id);
-      if (index >= 0) {
-        state.usuarios[index] = registro;
-      } else {
-        state.usuarios.push(registro);
-      }
-    });
-    return registro;
+  salvarUsuario(usuario: Usuario): Promise<Usuario> {
+    return usuario.id
+      ? this.api.put<Usuario>(`/api/Usuarios/${usuario.id}`, usuario)
+      : this.api.post<Usuario>('/api/Usuarios', usuario);
   }
 
-  excluirUsuario(id: string): void {
-    if (id === 'usr-admin') {
-      throw new Error('O usuário administrador padrão não pode ser excluído.');
-    }
-    this.store.mutate((db) => {
-      db.usuarios = db.usuarios.filter((item) => item.id !== id);
-    });
+  excluirUsuario(id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`/api/Usuarios/${id}`);
   }
 
-  perfis(): Perfil[] {
-    return this.store.snapshot().perfis;
+  perfis(): Promise<Perfil[]> {
+    return this.api.get<Perfil[]>('/api/Perfis');
   }
 
-  perfil(id: string): Perfil | undefined {
-    return this.perfis().find((item) => item.id === id);
+  perfil(id: string): Promise<Perfil> {
+    return this.api.get<Perfil>(`/api/Perfis/${id}`);
   }
 
-  salvarPerfil(perfil: Perfil): Perfil {
-    if (!perfil.nome.trim()) {
-      throw new Error('Informe o nome do perfil.');
-    }
-    const registro = { ...perfil, id: perfil.id || newId() };
-    this.store.mutate((db) => {
-      const index = db.perfis.findIndex((item) => item.id === registro.id);
-      if (index >= 0) {
-        db.perfis[index] = registro;
-      } else {
-        db.perfis.push(registro);
-      }
-    });
-    return registro;
+  salvarPerfil(perfil: Perfil): Promise<Perfil> {
+    return perfil.id ? this.api.put<Perfil>(`/api/Perfis/${perfil.id}`, perfil) : this.api.post<Perfil>('/api/Perfis', perfil);
   }
 
-  excluirPerfil(id: string): void {
-    const db = this.store.snapshot();
-    if (db.usuarios.some((item) => item.perfilId === id)) {
-      throw new Error('Não é possível excluir perfil vinculado a usuários.');
-    }
-    this.store.mutate((state) => {
-      state.perfis = state.perfis.filter((item) => item.id !== id);
-    });
+  excluirPerfil(id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`/api/Perfis/${id}`);
   }
 
-  listarAuxiliar(tipo: CadastroAuxiliarTipo): Array<Record<string, unknown>> {
-    return this.store.snapshot()[tipo] as unknown as Array<Record<string, unknown>>;
+  listarAuxiliar(tipo: CadastroAuxiliarTipo): Promise<Array<Record<string, unknown>>> {
+    return this.api.get<Array<Record<string, unknown>>>(AUXILIAR_ROTA[tipo]);
   }
 
-  salvarAuxiliar(tipo: CadastroAuxiliarTipo, registro: Record<string, unknown>): void {
-    const nome = String(registro['nome'] ?? '').trim();
-    if (!nome) {
-      throw new Error('Informe o nome do cadastro.');
-    }
-    if (tipo === 'condicoesPagamento') {
-      const parcelas = Number(registro['parcelas'] ?? 0);
-      const intervalo = Number(registro['intervaloDias'] ?? 0);
-      if (parcelas < 1 || intervalo < 0) {
-        throw new Error('Parcelas deve ser maior que zero e o intervalo não pode ser negativo.');
-      }
-    }
-    const item = { ...registro, id: String(registro['id'] || newId()), nome };
-    this.store.mutate((db) => {
-      const lista = db[tipo] as unknown as Array<Record<string, unknown>>;
-      const index = lista.findIndex((atual) => atual['id'] === item.id);
-      if (index >= 0) {
-        lista[index] = item;
-      } else {
-        lista.push(item);
-      }
-    });
+  salvarAuxiliar(tipo: CadastroAuxiliarTipo, registro: Record<string, unknown>): Promise<unknown> {
+    const id = String(registro['id'] ?? '');
+    return id ? this.api.put(`${AUXILIAR_ROTA[tipo]}/${id}`, registro) : this.api.post(AUXILIAR_ROTA[tipo], registro);
   }
 
-  excluirAuxiliar(tipo: CadastroAuxiliarTipo, id: string): void {
-    this.store.mutate((db) => {
-      const lista = db[tipo] as unknown as Array<{ id: string }>;
-      db[tipo] = lista.filter((item) => item.id !== id) as never;
-    });
+  excluirAuxiliar(tipo: CadastroAuxiliarTipo, id: string): Promise<boolean> {
+    return this.api.delete<boolean>(`${AUXILIAR_ROTA[tipo]}/${id}`);
   }
 
-  restaurarDemonstracao(): void {
-    this.store.restoreSeed();
-  }
-
-  private validarNomeDocumento(nome: string, documento: string): void {
-    if (!nome.trim()) {
-      throw new Error('Informe o nome ou razão social.');
-    }
-    if (!documento.trim()) {
-      throw new Error('Informe o CPF/CNPJ.');
-    }
+  restaurarDemonstracao(): Promise<boolean> {
+    return this.api.post<boolean>('/api/Demonstracao/restaurar');
   }
 }

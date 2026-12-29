@@ -7,6 +7,7 @@ import { Select } from 'primeng/select';
 import { Textarea } from 'primeng/textarea';
 import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 
 @Component({
@@ -41,26 +42,31 @@ export class FornecedoresFormPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    void this.carregar();
+  }
+
+  async carregar(): Promise<void> {
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
-    if (this.id) {
-      const atual = this.cadastro.fornecedor(this.id);
-      if (!atual) {
-        this.feedback.erro('Fornecedor não encontrado.');
-        this.router.navigateByUrl('/fornecedores');
-        return;
-      }
+    if (!this.id) {
+      return;
+    }
+    try {
+      const atual = await this.cadastro.fornecedor(this.id);
       this.form.patchValue(atual);
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error, 'Fornecedor não encontrado.'));
+      this.router.navigateByUrl('/fornecedores');
     }
   }
 
-  salvar(): void {
+  async salvar(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.feedback.erro('Preencha os campos obrigatórios.');
       return;
     }
     try {
-      const salvo = this.cadastro.salvarFornecedor({
+      const salvo = await this.cadastro.salvarFornecedor({
         id: this.id,
         ...this.form.getRawValue(),
         situacao: this.form.controls.situacao.value as 'Ativo' | 'Inativo',
@@ -68,7 +74,7 @@ export class FornecedoresFormPage implements OnInit {
       this.feedback.sucesso('Fornecedor salvo.');
       this.router.navigate(['/fornecedores', salvo.id]);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 }

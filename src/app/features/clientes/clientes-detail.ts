@@ -6,6 +6,7 @@ import { CadastroService } from '../../core/services/cadastro.service';
 import { CreditoService } from '../../core/services/credito.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { TituloStatusService } from '../../core/services/titulo-status.service';
+import { mensagemErro } from '../../core/api/api-error';
 import { PageHeader } from '../../shared/components/page-header';
 import { StatusTag } from '../../shared/components/status-tag';
 import { Cliente, CreditoCliente, Titulo } from '../../shared/models/models';
@@ -32,15 +33,20 @@ export class ClientesDetailPage implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    void this.carregar();
+  }
+
+  async carregar(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.cliente = this.cadastro.cliente(id);
-    if (!this.cliente) {
-      this.feedback.erro('Cliente não encontrado.');
+    try {
+      this.cliente = await this.cadastro.cliente(id);
+      this.credito = await this.creditoService.calcular(id);
+      const titulos = await this.creditoService.titulosCliente(id);
+      this.titulos = titulos.map((item) => ({ ...item, statusAtual: item.status || this.status.status(item) }));
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error, 'Cliente não encontrado.'));
       this.router.navigateByUrl('/clientes');
-      return;
     }
-    this.credito = this.creditoService.calcular(this.cliente);
-    this.titulos = this.creditoService.titulosCliente(id).map((item) => ({ ...item, statusAtual: this.status.status(item) }));
   }
 
   get pendentes() {

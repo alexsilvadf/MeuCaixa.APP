@@ -12,7 +12,8 @@ import { CadastroService } from '../../core/services/cadastro.service';
 import { FeedbackService } from '../../core/services/feedback.service';
 import { TituloService } from '../../core/services/titulo.service';
 import { TituloStatusService } from '../../core/services/titulo-status.service';
-import { TipoTitulo, Titulo } from '../models/models';
+import { mensagemErro } from '../../core/api/api-error';
+import { ContaFinanceira, FormaFinanceira, TipoTitulo, Titulo } from '../models/models';
 import { DataBrPipe } from '../pipes/data-br.pipe';
 import { MoedaPipe } from '../pipes/moeda.pipe';
 import { parseIsoDate, todayIso } from '../utils/format';
@@ -47,6 +48,9 @@ export class TituloDetail implements OnInit {
   pessoaNome = '';
   liquidacaoVisivel = false;
   parcelasVisivel = false;
+  contas: ContaFinanceira[] = [];
+  formas: FormaFinanceira[] = [];
+  private contasPorId = new Map<string, string>();
 
   readonly liquidacaoForm = this.fb.nonNullable.group({
     data: [parseIsoDate(todayIso()), Validators.required],
@@ -77,33 +81,31 @@ export class TituloDetail implements OnInit {
     return this.tipo === 'receber' ? '/contas-receber' : '/contas-pagar';
   }
 
-  get contas() {
-    return this.cadastro.contasFinanceiras().filter((item) => item.situacao === 'Ativo');
-  }
-
-  get formas() {
-    return (this.tipo === 'receber' ? this.cadastro.formasRecebimento() : this.cadastro.formasPagamento()).filter(
-      (item) => item.situacao === 'Ativo',
-    );
-  }
-
   ngOnInit(): void {
-    this.carregar();
+    void this.carregar();
   }
 
-  carregar(): void {
+  async carregar(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.titulo = this.titulos.obter(this.tipo, id);
-    if (!this.titulo) {
-      this.feedback.erro('Título não encontrado.');
+    try {
+      const [titulo, contas, formas] = await Promise.all([
+        this.titulos.obter(this.tipo, id),
+        this.cadastro.contasFinanceiras(),
+        this.tipo === 'receber' ? this.cadastro.formasRecebimento() : this.cadastro.formasPagamento(),
+      ]);
+      this.titulo = titulo;
+      this.contas = contas.filter((item) => item.situacao === 'Ativo');
+      this.formas = formas.filter((item) => item.situacao === 'Ativo');
+      this.contasPorId = new Map(contas.map((item) => [item.id, item.nome]));
+      this.statusAtual = titulo.status || this.status.status(titulo);
+      this.pessoaNome =
+        this.tipo === 'receber'
+          ? (await this.cadastro.cliente(titulo.pessoaId)).nome
+          : (await this.cadastro.fornecedor(titulo.pessoaId)).nome;
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error, 'Título não encontrado.'));
       this.router.navigateByUrl(this.rotaBase);
-      return;
     }
-    this.statusAtual = this.status.status(this.titulo);
-    this.pessoaNome =
-      this.tipo === 'receber'
-        ? this.cadastro.cliente(this.titulo.pessoaId)?.nome ?? '-'
-        : this.cadastro.fornecedor(this.titulo.pessoaId)?.nome ?? '-';
   }
 
   abrirLiquidacao(total: boolean): void {
@@ -123,29 +125,29 @@ export class TituloDetail implements OnInit {
     this.liquidacaoVisivel = true;
   }
 
-  confirmarLiquidacao(): void {
+  async confirmarLiquidacao(): Promise<void> {
     if (!this.titulo || this.liquidacaoForm.invalid) {
       this.liquidacaoForm.markAllAsTouched();
       this.feedback.erro('Preencha os dados da liquidação.');
       return;
     }
     try {
-      this.titulos.liquidar(this.tipo, this.titulo.id, this.liquidacaoForm.getRawValue());
+      await this.titulos.liquidar(this.tipo, this.titulo.id, this.liquidacaoForm.getRawValue());
       this.feedback.sucesso(this.tipo === 'receber' ? 'Recebimento registrado.' : 'Pagamento registrado.');
       this.liquidacaoVisivel = false;
-      this.carregar();
+      await this.carregar();
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
-  gerarParcelas(): void {
+  async gerarParcelas(): Promise<void> {
     if (!this.titulo || this.parcelasForm.invalid) {
       this.feedback.erro('Informe quantidade e intervalo válidos.');
       return;
     }
     try {
-      const gerados = this.titulos.gerarParcelas(
+      const gerados = await this.titulos.gerarParcelas(
         this.tipo,
         this.titulo.id,
         this.parcelasForm.controls.quantidade.value,
@@ -155,20 +157,20 @@ export class TituloDetail implements OnInit {
       this.parcelasVisivel = false;
       this.router.navigate([this.rotaBase, gerados[0].id]);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
-  duplicar(): void {
+  async duplicar(): Promise<void> {
     if (!this.titulo) {
       return;
     }
     try {
-      const copia = this.titulos.duplicar(this.tipo, this.titulo.id);
+      const copia = await this.titulos.duplicar(this.tipo, this.titulo.id);
       this.feedback.sucesso('Lançamento duplicado.');
       this.router.navigate([this.rotaBase, copia.id]);
     } catch (error) {
-      this.feedback.erro((error as Error).message);
+      this.feedback.erro(mensagemErro(error));
     }
   }
 
@@ -177,13 +179,7 @@ export class TituloDetail implements OnInit {
       return;
     }
     this.feedback.confirmar('Cancelar este título?', () => {
-      try {
-        this.titulos.cancelar(this.tipo, this.titulo!.id);
-        this.feedback.sucesso('Título cancelado.');
-        this.carregar();
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarCancelamento();
     });
   }
 
@@ -192,17 +188,31 @@ export class TituloDetail implements OnInit {
       return;
     }
     this.feedback.confirmar('Excluir este título?', () => {
-      try {
-        this.titulos.excluir(this.tipo, this.titulo!.id);
-        this.feedback.sucesso('Título excluído.');
-        this.router.navigateByUrl(this.rotaBase);
-      } catch (error) {
-        this.feedback.erro((error as Error).message);
-      }
+      void this.executarExclusao();
     });
   }
 
   nomeConta(id: string): string {
-    return this.cadastro.contaFinanceira(id)?.nome ?? '-';
+    return this.contasPorId.get(id) ?? '-';
+  }
+
+  private async executarCancelamento(): Promise<void> {
+    try {
+      await this.titulos.cancelar(this.tipo, this.titulo!.id);
+      this.feedback.sucesso('Título cancelado.');
+      await this.carregar();
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
+  }
+
+  private async executarExclusao(): Promise<void> {
+    try {
+      await this.titulos.excluir(this.tipo, this.titulo!.id);
+      this.feedback.sucesso('Título excluído.');
+      this.router.navigateByUrl(this.rotaBase);
+    } catch (error) {
+      this.feedback.erro(mensagemErro(error));
+    }
   }
 }
