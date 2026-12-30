@@ -183,24 +183,6 @@ export interface Movimentacao {
   historico: HistoricoItem[];
 }
 
-export interface AppDatabase {
-  version: number;
-  usuarios: Usuario[];
-  perfis: Perfil[];
-  clientes: Cliente[];
-  fornecedores: Fornecedor[];
-  contasFinanceiras: ContaFinanceira[];
-  categorias: Categoria[];
-  centrosCusto: CentroCusto[];
-  formasPagamento: FormaFinanceira[];
-  formasRecebimento: FormaFinanceira[];
-  tiposDocumento: TipoDocumento[];
-  condicoesPagamento: CondicaoPagamento[];
-  titulosReceber: Titulo[];
-  titulosPagar: Titulo[];
-  movimentacoes: Movimentacao[];
-}
-
 export interface SessaoUsuario {
   token: string;
   usuarioId: string;
